@@ -1,0 +1,51 @@
+{
+  "offset": 0,
+  "limit": 100,
+  "totalFound": 2,
+  "content": [
+    {
+      "id": "744000101",
+      "uuid": "11111111-2222-3333-4444-555555555555",
+      "name": "Senior ML Engineer",
+      "refNumber": "SR-101",
+      "company": {
+        "identifier": "AcmeAI",
+        "name": "Acme AI"
+      },
+      "releasedDate": "2026-11-20T09:30:00.000Z",
+      "location": {
+        "city": "Riyadh",
+        "region": "",
+        "country": "sa",
+        "remote": false
+      },
+      "department": {
+        "id": "eng",
+        "label": "Engineering"
+      },
+      "ref": "https://api.smartrecruiters.com/v1/companies/AcmeAI/postings/744000101"
+    },
+    {
+      "id": "744000102",
+      "uuid": "22222222-3333-4444-5555-666666666666",
+      "name": "Data Scientist",
+      "refNumber": "SR-102",
+      "company": {
+        "identifier": "AcmeAI",
+        "name": "Acme AI"
+      },
+      "releasedDate": "2026-11-22T12:00:00.000Z",
+      "location": {
+        "city": "Dubai",
+        "region": "",
+        "country": "ae",
+        "remote": true
+      },
+      "department": {
+        "id": "ds",
+        "label": "Data Science"
+      },
+      "ref": "https://api.smartrecruiters.com/v1/companies/AcmeAI/postings/744000102"
+    }
+  ]
+}

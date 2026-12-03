@@ -1,0 +1,123 @@
+# Example profile. Copy to profile.yaml and replace every value with your own.
+# profile.yaml is git-ignored so your details never reach GitHub.
+name: Aisha Noor Khan
+email: you@example.com
+phone: '+00 000 0000000'
+location: Lahore, Pakistan
+target_roles:
+- AI Systems Engineer
+- Founding ML Engineer
+- Data Scientist
+- Computer Vision Engineer
+- LLM / MLOps Engineer
+regions:
+- Saudi Arabia
+- United Arab Emirates
+- Remote
+- Pakistan
+skills:
+- Python
+- SQL
+- C/C++
+- Bash
+- PyTorch
+- TensorFlow
+- Keras
+- Hugging Face Transformers
+- OpenCV
+- LLaMA
+- CLIP
+- SigLIP
+- ViT
+- ConvNeXt
+- YOLO
+- DINO
+- ResNet
+- Docker
+- TensorRT
+- ONNX Runtime
+- MLflow
+- FAISS
+- Triton
+- FastAPI
+- KYC / Identity Verification
+- Multimodal Retrieval (RAG)
+- Model Quantization & Distillation
+- Cost & Latency Optimization
+years_experience:
+  total: 4
+  data science: 3
+  machine learning: 3
+  python: 3
+  deep learning: 3
+  pytorch: 2
+  tensorflow: 2
+  keras: 2
+  computer vision: 2
+  opencv: 2
+  llm: 2
+  llms: 2
+  nlp: 2
+  mlflow: 2
+  sql: 2
+salary:
+  USD: '3000'
+notice_period: 1 month
+visa:
+  pakistan_authorized: true
+  pakistan_sponsorship_required: false
+  saudi_arabia_authorized: false
+  saudi_arabia_sponsorship_required: true
+  uae_authorized: false
+  uae_sponsorship_required: true
+relocation: true
+education:
+- degree: MS Computer Science
+  institution: Your University
+  period: 2022 – 2024
+  details: One line about your thesis or focus.
+answers:
+  phone country code: Pakistan (+92)
+  mobile phone number: '00000000000'
+cv_path: output/CV.pdf
+ats_companies:
+  greenhouse:
+  - anthropic
+  - scaleai
+  - databricks
+  - togetherai
+  - stabilityai
+  lever:
+  - palantir
+  - hive
+  - zoox
+  - zilliz
+  - shieldai
+  ashby:
+  - openai
+  - cohere
+  - perplexity
+  - modal
+  - langchain
+  smartrecruiters: []
+  recruitee: []
+  teamtailor: []
+linkedin_search:
+  roles:
+  - Machine Learning Engineer
+  - Data Scientist
+  - Research Engineer
+  - AI Engineer
+  - Computer Vision Engineer
+  - LLM Engineer
+  - MLOps Engineer
+  locations:
+  - Remote
+  - United Arab Emirates
+  - Saudi Arabia
+  - Qatar
+  - Pakistan
+  remote_only: false
+  hours_old: 72
+  per_query: 25
+  top_n: 30

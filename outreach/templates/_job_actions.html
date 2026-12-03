@@ -1,0 +1,18 @@
+{# One action vocabulary for every job, from any source. #}
+{% macro job_actions(company, url=None, job_id=None, compact=False) %}
+{% set jid = job_id or job_id_for(url) %}
+{% set cc = conn_count(company) %}
+{% set safe_u = url|safe_url %}
+{% set li = li_links(company) %}
+<div class="job-actions{% if compact %} compact{% endif %}" role="group" aria-label="Ways to apply for this job">
+  {% if safe_u %}<a class="act" href="{{ safe_u }}" target="_blank" rel="noopener" title="Open the posting and apply yourself">Apply yourself ↗</a>{% endif %}
+  {% if jid %}
+  <form method="post" action="{{ url_for('job_hub_auto_email', jid=jid) }}" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf_value }}">
+    <button class="act" title="Finds the HR email, tailors your CV and drafts the email for you to approve">Email HR</button>
+  </form>
+  {% endif %}
+  <a class="act{% if cc.n %} has{% endif %}" href="{{ li.connections }}" target="_blank" rel="noopener" title="Opens LinkedIn: your 1st-degree connections at {{ company }}">Connections ↗{% if cc.n %} <span class="n">{{ cc.n }} saved</span>{% endif %}</a>
+  {% if jid and not compact %}<a class="act ghost" href="{{ url_for('job_hub_page', jid=jid) }}">All options</a>{% endif %}
+</div>
+{% endmacro %}

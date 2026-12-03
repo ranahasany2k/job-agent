@@ -1,0 +1,15 @@
+From: LinkedIn <invitations@linkedin.com>
+To: candidate@example.com
+Subject: Jane Doe accepted your invitation
+Date: Sun, 29 Nov 2026 10:00:00 +0000
+Authentication-Results: mx.google.com; dkim=pass header.i=@linkedin.com header.s=li1 header.b=abc123; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=linkedin.com
+Message-ID: <notif-acc-1@linkedin.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<table role="presentation">
+<tr><td><h2>Jane Doe accepted your invitation</h2></td></tr>
+<tr><td><p>Jane Doe is now a connection. Start a conversation.</p></td></tr>
+</table>
+</body></html>

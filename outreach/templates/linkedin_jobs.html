@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_job_actions.html" import job_actions %}
+{% block title %}LinkedIn Jobs · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>LinkedIn Jobs</h1>
+  <span class="sub">Public guest LinkedIn search (no login) ranked by skill &amp; Pakistan (UTC+5) timezone overlap.</span>
+  <span class="spacer"></span>
+  {% if fetching %}<span class="badge info">fetching…</span>{% endif %}
+  {% if updated_at %}<span class="badge idle">updated {{ updated_at }}</span>{% endif %}
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Fetch top matches</h2>
+  <form method="post" action="{{ url_for('linkedin_jobs_fetch') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="small muted" style="margin:0 0 6px">Roles</p>
+    <div class="row" style="margin-bottom:10px">
+      {% for role in cfg.roles %}
+      <label class="chip"><input type="checkbox" name="roles" value="{{ role }}" checked> {{ role }}</label>
+      {% endfor %}
+    </div>
+
+    <p class="small muted" style="margin:0 0 6px">Locations</p>
+    <div class="row" style="margin-bottom:10px">
+      {% for loc in cfg.locations %}
+      <label class="chip"><input type="checkbox" name="locations" value="{{ loc }}" checked> {{ loc }}</label>
+      {% endfor %}
+    </div>
+
+    <div class="row" style="gap:14px">
+      <label class="inline"><input type="checkbox" name="remote_only" value="1"{% if cfg.remote_only %} checked{% endif %}> Remote only</label>
+      <label class="inline">Posted within
+        <select name="hours_old">
+          {% for h, lbl in [(1,'1h'),(3,'3h'),(5,'5h'),(12,'12h'),(24,'24h'),(72,'72h (3d)'),(168,'7 days')] %}
+          <option value="{{ h }}"{% if cfg.hours_old == h %} selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="primary"{% if fetching %} disabled{% endif %}>Fetch LinkedIn Jobs</button>
+    </div>
+  </form>
+</div>
+
+{% if rows %}
+<div class="card">
+  <div class="card-head">
+    <h2>Email HR instead of applying on LinkedIn</h2>
+    {% if hr_bulk.running %}<span class="badge info">working… {{ hr_bulk.done }}/{{ hr_bulk.total }}</span>{% endif %}
+  </div>
+  <p class="small muted" style="margin:0 0 8px">For the top companies below (one job each), find a recruiter / HR / careers email (job text, your saved contacts, company website) and write a cold email with your CV. Drafts land in Review queue → Job emails; nothing is sent until you approve and press Send.</p>
+  <form method="post" action="{{ url_for('linkedin_hr_drafts') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="hr-limit" class="small">Companies</label>
+    <select id="hr-limit" name="limit">{% for n in (5, 10, 20) %}<option value="{{ n }}"{% if n == 20 %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+    <button class="primary"{% if hr_bulk.running %} disabled{% endif %}>Find HR emails &amp; draft</button>
+  </form>
+  {% if not hr_bulk.running and hr_bulk.total %}
+  <p class="small" style="margin:8px 0 0" aria-live="polite">Last run: {{ hr_bulk.drafted }} draft(s) written from {{ hr_bulk.total }} companies.
+    {% if hr_bulk.no_email %}<span class="muted">No HR email found for: {{ hr_bulk.no_email|join(', ') }} — open “Email HR” on that row to add the website or type an email.</span>{% endif %}</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card table-wrap">
+  <h3 style="margin-top:0">Top matched jobs ({{ rows|length }})</h3>
+  {% if rows %}
+  <table>
+    <thead>
+      <tr>
+        <th class="num">#</th>
+        <th class="num">Score</th>
+        <th>Time zone</th>
+        <th>Job</th>
+        <th>Posted</th>
+        <th>Apply on</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      {% set tz_cls = 'ok' if r.tz == 'gulf/pk' else ('info' if r.tz == 'emea/asia overlap' else ('bad' if r.tz == 'us-hours' else 'idle')) %}
+      {% set sc = r.score|int %}
+      {% set safe_jurl = r.url|safe_url %}
+      <tr>
+        <td class="num">{{ r.rank }}</td>
+        <td><span class="score{% if sc >= 8 %} hi{% elif sc <= 4 %} lo{% endif %}">{{ r.score }}/10</span></td>
+        <td><span class="badge {{ tz_cls }}">{{ r.tz }}</span></td>
+        <td>
+          {% if safe_jurl %}<a class="title-link" href="{{ safe_jurl }}" target="_blank" rel="noopener">{{ r.title }}</a>{% else %}<b>{{ r.title }}</b>{% endif %}
+          <span class="co">· {{ r.company }}</span>{% if r.location %}<span class="muted small"> · {{ r.location }}</span>{% endif %}
+          {% if r.reasons %}<div class="small muted">{{ r.reasons|join(' · ') }}</div>{% endif %}
+          {{ job_actions(r.company, r.url) }}
+        </td>
+        <td class="small muted">{{ r.posted_at or '' }}</td>
+        <td><span class="chip">{{ r.apply_type|human_code }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No LinkedIn top-matched results yet. Use the form above or run <code>python -X utf8 -m outreach.hunter linkedin-top</code>.</div>
+  {% endif %}
+</div>
+{% endblock %}

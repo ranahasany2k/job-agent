@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_job_actions.html" import job_actions %}
+{% block title %}All jobs · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>All jobs <span class="count zero">{{ total }}</span></h1>
+  <span class="sub">Every job found, from every source. Pick how to go after each one: apply yourself, email HR, or ask a connection.</span>
+</div>
+
+<form class="card filters" method="get" action="{{ url_for('all_jobs_page') }}" role="search">
+  <label>Search<input type="search" name="q" value="{{ q }}" placeholder="Company or title…" autocomplete="off"></label>
+  <label>Source
+    <select name="source"><option value="">All sources</option>
+      {% for val, lbl in sources %}<option value="{{ val }}"{% if val == f_source %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status"><option value="">Any status</option>
+      {% for st in statuses %}<option value="{{ st }}"{% if st == f_status %} selected{% endif %}>{{ st|human_code }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="primary">Filter</button>
+  {% if q or f_source or f_status %}<a class="btn ghost" href="{{ url_for('all_jobs_page') }}">Clear</a>{% endif %}
+</form>
+
+<div class="card table-wrap">
+  {% if rows %}
+  <table class="all-jobs">
+    <thead><tr><th class="num">Score</th><th>Job</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="num">{% if r.score is not none %}<span class="score{% if r.score >= 8 %} hi{% elif r.score < 5 %} lo{% endif %}">{{ '%g'|format(r.score) }}</span>{% else %}–{% endif %}</td>
+        <td>
+          <a class="title-link" href="{{ url_for('job_hub_page', jid=r.id) }}">{{ r.title }}</a>
+          <span class="co">· {{ r.company }}</span>{% if r.location %}<span class="muted small"> · {{ r.location }}</span>{% endif %}
+          {{ job_actions(r.company, r.url, job_id=r.id) }}
+        </td>
+        <td class="small">{{ r.source_label }}{% if r.apply_type %}<div class="faint">{{ r.apply_type|human_code }}</div>{% endif %}</td>
+        <td><span class="badge st-{{ r.status }}">{{ r.status|human_code }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="Pages">
+    {% set base = dict(q=q or None, source=f_source or None, status=f_status or None) %}
+    {% if page > 1 %}<a class="btn ghost" href="{{ url_for('all_jobs_page', page=page-1, **base) }}">← Previous</a>{% endif %}
+    <span class="small muted">Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a class="btn ghost" href="{{ url_for('all_jobs_page', page=page+1, **base) }}">Next →</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="empty">No jobs match. {% if q or f_source or f_status %}<a href="{{ url_for('all_jobs_page') }}">Clear the filters</a> or{% endif %} fetch new ones on <a href="{{ url_for('linkedin_jobs_page') }}">LinkedIn Jobs</a>.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+From: Jane Doe via LinkedIn <messages-noreply@linkedin.com>
+To: candidate@example.com
+Subject: Jane Doe sent you a message
+Date: Sun, 29 Nov 2026 09:15:00 +0000
+Authentication-Results: mx.google.com; dkim=pass header.i=@linkedin.com header.s=li1 header.b=abc123; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=linkedin.com
+Message-ID: <notif-msg-1@linkedin.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<table role="presentation">
+<tr><td><h2>Jane Doe sent you a message</h2></td></tr>
+<tr><td><p class="message-body">Thanks for reaching out, happy to chat about the role next week.</p></td></tr>
+<tr><td><a href="https://www.linkedin.com/comm/messaging/thread/2-abc/">Reply</a></td></tr>
+</table>
+</body></html>

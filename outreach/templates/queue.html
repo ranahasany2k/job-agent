@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Queue · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Approval queue</h1>
+  <span class="sub">Nothing is applied or sent until you approve it.</span>
+  <span class="spacer"></span>
+  {% if needs_you_count %}<a class="badge warn" href="{{ url_for('needs_you_page') }}">{{ needs_you_count }} needs you</a>{% endif %}
+</div>
+{% include "_executor.html" %}
+{% include "_queue_items.html" %}
+{% endblock %}
+{% block scripts %}
+<script>
+function showTab(tab) {
+  var panels = document.querySelectorAll('#queue-items [data-panel]');
+  if (!panels.length) return;
+  panels.forEach(function (p) {
+    p.classList.toggle('hidden', p.id !== 'panel-' + tab);
+  });
+  document.querySelectorAll('#queue-items .tab[data-tab]').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+  });
+  document.querySelectorAll('input.tab-field').forEach(function (el) { el.value = tab; });
+  try { var u = new URL(window.location.href); u.searchParams.set('tab', tab); history.replaceState(null, '', u); } catch (e) {}
+  var apForm = document.getElementById('approve-all-form');
+  if (apForm) apForm.classList.toggle('hidden', tab === 'approved');
+}
+function selectAll(box) {
+  var panel = box.closest('[data-panel]');
+  if (!panel) return;
+  panel.querySelectorAll('article.item:not(.hidden) input[name=items]').forEach(function (el) {
+    el.checked = box.checked;
+  });
+}
+function filterSource(btn) {
+  var panel = btn.closest('[data-panel]');
+  if (!panel) return;
+  var target = btn.getAttribute('data-filter-source') || '';
+  panel.querySelectorAll('.filter-chip').forEach(function (b) {
+    b.classList.toggle('active', b === btn);
+  });
+  panel.querySelectorAll('article.item').forEach(function (card) {
+    var src = card.getAttribute('data-source') || '';
+    card.classList.toggle('hidden', target !== '' && src !== target);
+  });
+}
+</script>
+{% endblock %}

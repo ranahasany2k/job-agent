@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}LinkedIn · Job Hunter{% endblock %}
+{% block body %}
+{% set kind_label = {'connect_note': 'Connection note', 'message': 'Message', 'followup': 'Follow-up', 'reply': 'Reply'} %}
+<div class="page-head">
+  <h1>LinkedIn</h1>
+  <span class="sub">You send every message yourself. "Open &amp; Send" opens the profile and copies the text; nothing is sent automatically.</span>
+  <span class="spacer"></span>
+  <span class="badge info">sent today: {{ li_sent_today }}</span>
+</div>
+
+<div class="tabs" role="tablist">
+  <a class="btn tab" href="#drafts">Drafts <span class="count{% if not drafts %} zero{% endif %}">{{ drafts|length }}</span></a>
+  <a class="btn tab" href="#approved">Ready to send <span class="count{% if not approved %} zero{% endif %}">{{ approved|length }}</span></a>
+  <a class="btn tab" href="#replies">Replies <span class="count{% if not replies %} zero{% endif %}">{{ replies|length }}</span></a>
+  <a class="btn tab" href="#unmatched">Unmatched <span class="count{% if unmatched %} warn{% else %} zero{% endif %}">{{ unmatched|length }}</span></a>
+</div>
+
+<h2 id="approved">Ready to send</h2>
+{% for m in approved %}
+<article class="card item ok">
+  <div class="item-title">
+    <b>{{ m.person_name or 'Unknown person' }}</b>{% if m.company_name %}<span class="co">· {{ m.company_name }}</span>{% endif %}
+    {% if m.job_title %}<span class="muted">· {{ m.job_title }}</span>{% endif %}
+    <span class="spacer"></span>
+    <span class="chip">{{ kind_label.get(m.kind, m.kind) }}</span><span class="badge ok">approved</span>
+  </div>
+  <pre class="small" style="background:var(--card-2);padding:10px 12px;border-radius:8px;border:1px solid var(--line-soft)">{{ m.body }}</pre>
+  <div class="actions">
+    <button type="button" class="primary js-open" data-id="{{ m.id }}">Open &amp; Send</button>
+    {% set safe_profile = m.profile_url|safe_url %}{% if safe_profile %}<noscript><a class="btn ghost" href="{{ safe_profile }}" target="_blank" rel="noopener">Open profile ↗</a></noscript>{% endif %}
+    <form method="post" action="{{ url_for('li_action', mid=m.id, action='sent') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="ghost js-sent" id="sent-{{ m.id }}">Mark sent</button>
+    </form>
+    <span class="small muted js-status" id="status-{{ m.id }}" role="status"></span>
+  </div>
+</article>
+{% else %}
+<div class="empty">Nothing approved yet. Approve a draft below and it shows up here.</div>
+{% endfor %}
+
+<h2 id="drafts">Drafts</h2>
+{% for m in drafts %}
+<article class="card item">
+  <div class="item-title">
+    <b>{{ m.person_name or 'Unknown person' }}</b>{% if m.company_name %}<span class="co">· {{ m.company_name }}</span>{% endif %}
+    {% if m.job_title %}<span class="muted">· {{ m.job_title }}</span>{% endif %}
+    <span class="spacer"></span>
+    <span class="chip">{{ kind_label.get(m.kind, m.kind) }}</span>
+    {% set safe_profile = m.profile_url|safe_url %}{% if safe_profile %}<a class="chip" href="{{ safe_profile }}" target="_blank" rel="noopener">Profile ↗</a>{% endif %}
+  </div>
+  <form method="post" action="{{ url_for('li_action', mid=m.id, action='save') }}" id="save-{{ m.id }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <textarea name="body" class="js-body" data-id="{{ m.id }}" data-max="{{ 300 if m.kind == 'connect_note' else 0 }}" style="min-height:110px" aria-label="Message text">{{ m.body }}</textarea>
+  </form>
+  <div class="actions">
+    <form method="post" action="{{ url_for('li_action', mid=m.id, action='approve') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="primary js-approve" id="approve-{{ m.id }}">Approve</button>
+    </form>
+    <button class="ghost" form="save-{{ m.id }}">Save edits</button>
+    <form method="post" action="{{ url_for('li_action', mid=m.id, action='reject') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="danger">Reject</button>
+    </form>
+    <span class="small muted" id="len-{{ m.id }}">{{ (m.body or '')|length }}{% if m.kind == 'connect_note' %}/300{% endif %} chars</span>
+    <span class="small warn hidden" id="dirty-{{ m.id }}">Save edits before approving</span>
+  </div>
+</article>
+{% else %}
+<div class="empty">No LinkedIn drafts. New notes are drafted for strong matches during the nightly run.</div>
+{% endfor %}
+
+<h2 id="replies">Replies</h2>
+{% if replies %}
+<div class="card table-wrap">
+<table>
+  <thead><tr><th>Person</th><th>Company</th><th>Their reply</th><th>When</th></tr></thead>
+  <tbody>
+  {% for m in replies %}
+  <tr>
+    <td>{% set safe_profile = m.profile_url|safe_url %}{% if safe_profile %}<a href="{{ safe_profile }}" target="_blank" rel="noopener">{{ m.person_name or '?' }}</a>{% else %}{{ m.person_name or '?' }}{% endif %}</td>
+    <td>{{ m.company_name or '' }}</td>
+    <td class="small">{{ m.reply_snippet or '' }}</td>
+    <td class="small muted">{{ (m.replied_at or '')[:16].replace('T', ' ') }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty">No replies yet.</div>
+{% endif %}
+
+<h2 id="unmatched">Unmatched notifications</h2>
+{% for u in unmatched %}
+<article class="card item warn">
+  <div class="item-title">
+    <b>{{ u.person_name or 'Unknown' }}</b><span class="chip">{{ u.kind or 'message' }}</span>
+    <span class="spacer"></span><span class="small muted">{{ (u.received_at or '')[:16].replace('T', ' ') }}</span>
+  </div>
+  <p class="small" style="margin:6px 0">{{ u.snippet or '' }}</p>
+  <form method="post" action="{{ url_for('li_unmatched_resolve', uid=u.id) }}" class="actions">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="ghost">Resolve</button>
+  </form>
+</article>
+{% else %}
+<div class="empty">Every LinkedIn notification was matched to a sent message.</div>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  document.querySelectorAll('.js-body').forEach(function (ta) {
+    var id = ta.dataset.id, max = parseInt(ta.dataset.max || '0', 10), orig = ta.value;
+    ta.addEventListener('input', function () {
+      var dirty = ta.value !== orig;
+      document.getElementById('approve-' + id).disabled = dirty;
+      document.getElementById('dirty-' + id).classList.toggle('hidden', !dirty);
+      var len = document.getElementById('len-' + id);
+      len.textContent = ta.value.length + (max ? '/' + max : '') + ' chars';
+      len.classList.toggle('bad', max > 0 && ta.value.length > max);
+    });
+  });
+  document.querySelectorAll('.js-open').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      var id = btn.dataset.id, status = document.getElementById('status-' + id);
+      status.textContent = 'Opening...';
+      try {
+        var r = await fetch('/li/' + encodeURIComponent(id) + '/open', {headers: {'Accept': 'application/json'}});
+        if (!r.ok) { status.textContent = 'Cannot open (' + r.status + ').'; return; }
+        var d = await r.json();
+        window.open(d.url, '_blank', 'noopener');
+        try {
+          await navigator.clipboard.writeText(d.body);
+          status.textContent = 'Message copied. Paste it on LinkedIn, send it, then press Mark sent.';
+        } catch (e) {
+          status.textContent = 'Profile opened. Copy failed: select the text above and copy it by hand.';
+        }
+        var sent = document.getElementById('sent-' + id);
+        sent.classList.remove('ghost'); sent.classList.add('send'); sent.focus();
+      } catch (e) {
+        status.textContent = 'Network error.';
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

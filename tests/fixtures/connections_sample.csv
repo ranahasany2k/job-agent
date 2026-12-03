@@ -1,0 +1,10 @@
+Notes:
+"When exporting your connection data, you may notice that some of the email addresses are missing. You will only see email addresses for connections who have allowed their connections to see or download their email address using this setting https://www.linkedin.com/psettings/privacy/email. You can learn more here https://www.linkedin.com/help/linkedin/answer/261"
+
+First Name,Last Name,URL,Email Address,Company,Position,Connected On
+Ayesha,Khan,https://www.linkedin.com/in/ayeshakhan,ayesha@careem.example,Careem,Senior Talent Acquisition Partner,12 Mar 2024
+Zain,Malik,https://www.linkedin.com/in/zainmalik,,Careem,"Co-Founder & CEO, Careem Labs",01 Feb 2024
+Sara,Ahmed,https://www.linkedin.com/in/saraahmed,,Involved Solutions Ltd,ML Engineer,15 Jan 2024
+Bilal,Raza,https://www.linkedin.com/in/bilalraza,,,Accountant,10 Dec 2023
+Omar,Farooq,https://www.linkedin.com/in/omarfarooq,,AI Lab Inc,Head of AI,05 Nov 2023
+Ayesha,Khan,https://www.linkedin.com/in/ayeshakhan,ayesha.new@careem.example,Careem,Senior Talent Acquisition Partner,12 Mar 2024

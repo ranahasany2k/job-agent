@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AI Engineer at Acme AI — Easy Apply Fixture</title>
+  <style>
+    body { font-family: sans-serif; padding: 24px; }
+    .modal { border: 1px solid #ccc; padding: 20px; max-width: 520px; margin-top: 16px; display: none; }
+    .modal.open { display: block; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .submitted { display: none; padding: 16px; border: 1px solid #2e7d32; background: #e8f5e9; margin-top: 16px; }
+    .submitted.visible { display: block; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AI Systems Engineer</h1>
+    <p>Acme AI · Remote</p>
+    <button type="button" id="easy-apply-btn" class="jobs-apply-button" aria-label="Easy Apply to AI Systems Engineer">
+      Easy Apply
+    </button>
+
+    <div id="apply-modal" class="modal jobs-easy-apply-content" role="dialog" aria-label="Apply to Acme AI">
+      <h2 id="modal-heading">Apply to Acme AI</h2>
+
+      <div id="step-1" class="step active">
+        <div class="field">
+          <label for="phone-input">Phone</label>
+          <input id="phone-input" name="phoneNumber" type="tel" value="">
+        </div>
+        <div class="field">
+          <label for="cv-input">Upload resume</label>
+          <input id="cv-input" name="resume" type="file" accept=".pdf,.docx">
+        </div>
+        <button type="button" id="next-btn" aria-label="Continue to next step">Next</button>
+      </div>
+
+      <div id="step-2" class="step">
+        <div class="field">
+          <label for="python-years">Years of experience with Python</label>
+          <input id="python-years" name="pythonYears" type="number" value="">
+        </div>
+        <div class="field">
+          <label for="rust-years">How many years of Rust experience?</label>
+          <input id="rust-years" name="rustYears" type="number" value="">
+        </div>
+        <button type="button" id="review-btn" aria-label="Review your application">Review</button>
+      </div>
+
+      <div id="step-3" class="step">
+        <p id="review-summary">Review your application before submitting.</p>
+        <button type="button" id="submit-btn" aria-label="Submit application">Submit application</button>
+      </div>
+    </div>
+
+    <div id="confirmation" class="submitted">
+      <h2>Application submitted</h2>
+      <p>Your application was sent to Acme AI.</p>
+    </div>
+  </main>
+
+  <script>
+    const applyBtn = document.getElementById("easy-apply-btn");
+    const modal = document.getElementById("apply-modal");
+    const step1 = document.getElementById("step-1");
+    const step2 = document.getElementById("step-2");
+    const step3 = document.getElementById("step-3");
+    const confirmation = document.getElementById("confirmation");
+
+    function showStep(target) {
+      for (const s of [step1, step2, step3]) {
+        s.classList.remove("active");
+      }
+      target.classList.add("active");
+    }
+
+    applyBtn.addEventListener("click", () => {
+      modal.classList.add("open");
+      showStep(step1);
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      showStep(step2);
+    });
+
+    document.getElementById("review-btn").addEventListener("click", () => {
+      showStep(step3);
+    });
+
+    document.getElementById("submit-btn").addEventListener("click", () => {
+      modal.classList.remove("open");
+      confirmation.classList.add("visible");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>File Uploads Fixture</title></head>
+<body>
+  <button type="button" id="apply-btn" class="jobs-apply-button" aria-label="Easy Apply">Easy Apply</button>
+  <div id="modal" class="jobs-easy-apply-content" role="dialog" style="display:none">
+    <div class="field">
+      <label for="phone-in">Phone</label>
+      <input id="phone-in" name="phone" type="tel" value="">
+    </div>
+    <div class="field">
+      <label for="resume-in">Upload Resume</label>
+      <input id="resume-in" name="resume" type="file">
+    </div>
+    <div class="field">
+      <label for="portfolio-in">Optional Portfolio</label>
+      <input id="portfolio-in" name="portfolio" type="file">
+    </div>
+    <div class="field" id="cl-wrap">
+      <label for="cl-in">Cover Letter *</label>
+      <input id="cl-in" name="cover_letter_file" type="file">
+    </div>
+    <button type="button" id="submit-btn">Submit application</button>
+  </div>
+  <div id="confirmation" style="display:none">Application submitted</div>
+  <script>
+    document.getElementById("apply-btn").addEventListener("click", () => {
+      document.getElementById("modal").style.display = "block";
+    });
+    document.getElementById("submit-btn").addEventListener("click", () => {
+      document.getElementById("modal").style.display = "none";
+      document.getElementById("confirmation").style.display = "block";
+    });
+  </script>
+</body>
+</html>

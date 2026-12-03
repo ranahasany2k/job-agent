@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Radio Mismatch Fixture</title></head>
+<body>
+  <div id="modal" class="jobs-easy-apply-content" role="dialog">
+    <div class="field">
+      <label for="phone-in">Phone</label>
+      <input id="phone-in" name="phone" type="tel" value="">
+    </div>
+    <fieldset class="field">
+      <legend>Preferred work mode</legend>
+      <label><input type="radio" name="work_mode" value="On-site"> On-site</label>
+      <label><input type="radio" name="work_mode" value="Hybrid"> Hybrid</label>
+    </fieldset>
+    <button type="button" id="submit-btn" onclick="document.getElementById('confirmation').style.display='block'">Submit application</button>
+  </div>
+  <div id="confirmation" style="display:none">Application submitted</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "offers": [
+    {
+      "id": 9001,
+      "title": "Computer Vision Engineer",
+      "slug": "computer-vision-engineer",
+      "department": "AI",
+      "status": "published",
+      "description": "<p>Build production vision pipelines with PyTorch.</p>",
+      "requirements": "<p>3+ years experience in Python and OpenCV.</p>",
+      "remote": false,
+      "published_at": "2026-11-18T08:00:00.000Z",
+      "careers_url": "https://acme.recruitee.com/o/computer-vision-engineer",
+      "careers_apply_url": "https://acme.recruitee.com/o/computer-vision-engineer/c/new",
+      "location": "Dubai, United Arab Emirates",
+      "locations": [
+        {
+          "id": 101,
+          "name": "Dubai",
+          "city": "Dubai",
+          "country": "United Arab Emirates",
+          "country_code": "AE",
+          "remote": false
+        }
+      ]
+    },
+    {
+      "id": 9002,
+      "title": "AI Systems Engineer",
+      "slug": "ai-systems-engineer",
+      "department": "AI",
+      "status": "published",
+      "description": "<p>Scale LLM inference services.</p>",
+      "requirements": "<p>FastAPI, Docker, Triton.</p>",
+      "remote": true,
+      "published_at": "2026-11-21T10:00:00.000Z",
+      "careers_url": "https://acme.recruitee.com/o/ai-systems-engineer",
+      "careers_apply_url": "https://acme.recruitee.com/o/ai-systems-engineer/c/new",
+      "location": "Remote",
+      "locations": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Guide · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Guide</h1>
+  <span class="sub">From GUIDE.md in the project folder. System checks live on <a href="{{ url_for('setup_page') }}">Setup</a>.</span>
+</div>
+<article class="card prose">
+  {# GUIDE.md is a local, repo-owned file: the only |safe render in the dashboard. #}
+  {% if guide_is_html %}{{ guide_content|safe }}{% else %}<pre>{{ guide_content }}</pre>{% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_job_actions.html" import job_actions %}
+{% block title %}Needs you · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Needs you <span class="count{% if items %} warn{% else %} zero{% endif %}">{{ items|length }}</span></h1>
+  <span class="sub">Questions are saved to your profile and the job is re-queued. Terminal items are never retried automatically.</span>
+</div>
+
+{% for item in items %}
+<article class="card item warn">
+  <div class="item-title">
+    <b>{{ item.title or 'Job #' ~ item.job_id }}</b>{% if item.company %}<span class="co">· {{ item.company }}</span>{% endif %}
+    <span class="spacer"></span>
+    <span class="badge {{ 'warn' if item.retryable else 'bad' }}">{{ (item.reason or 'needs_you')|human_code if (item.reason or '')|length < 40 else 'Check needed' }}</span>
+    {% set safe_job_url = item.url|safe_url %}{% if safe_job_url %}<a class="chip" href="{{ safe_job_url }}" target="_blank" rel="noopener">Open job ↗</a>{% endif %}
+  </div>
+  {{ job_actions(item.company, item.url, job_id=item.job_id) }}
+  {% if item.reason and item.reason|length >= 40 %}<p class="small" style="margin:6px 0 0">{{ item.reason|human_code }}</p>{% endif %}
+  {% if item.question %}
+  <p style="margin:8px 0 4px"><span class="muted">Question:</span> <b>{{ item.question }}</b> {% if item.field_type %}<span class="small faint">({{ item.field_type }})</span>{% endif %}</p>
+  {% endif %}
+  {% if item.retryable %}
+  <form method="post" action="{{ url_for('needs_you_answer', nid=item.id) }}" class="actions">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if item.options_list %}
+      <select name="answer" required style="min-width:240px" aria-label="Answer">
+        <option value="">-- select an option --</option>
+        {% for opt in item.options_list %}
+        <option value="{{ opt }}">{{ opt }}</option>
+        {% endfor %}
+      </select>
+    {% else %}
+      <input type="text" name="answer" required style="flex:1;min-width:260px" aria-label="Answer"
+             placeholder="{{ 'Enter your answer...' if item.question else 'Type done once resolved...' }}">
+    {% endif %}
+    <button class="primary">Save answer &amp; requeue</button>
+  </form>
+  {% else %}
+  <p class="small muted" style="margin:6px 0 0">Check this one by hand (for example in your email or on the job site), then record what happened.</p>
+  <form method="post" action="{{ url_for('needs_you_answer', nid=item.id) }}" class="actions">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" name="action" value="mark_applied" class="primary">Mark applied</button>
+    <button type="submit" name="action" value="skip" class="danger">Skip</button>
+  </form>
+  {% endif %}
+</article>
+{% else %}
+<div class="empty"><span class="big">✅</span>Nothing needs your attention right now.</div>
+{% endfor %}
+{% endblock %}

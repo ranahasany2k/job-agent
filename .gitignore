@@ -1,0 +1,27 @@
+.env
+outreach_data/
+__pycache__/
+data/
+output/
+*.pyc
+*_auth.json
+.pytest_cache/
+.superpowers/
+_legacy/output/
+
+debug.log
+spikes/browser_use_gate/.venv/
+.venv/
+archive/
+
+# personal data: never commit
+profile.yaml
+config.py
+*.db
+*.sqlite
+*.eml
+!tests/fixtures/*.eml
+*.pdf
+*.docx
+.env.*
+!.env.example

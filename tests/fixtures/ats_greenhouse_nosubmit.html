@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Greenhouse decoy</title></head>
+<body>
+<div id="application">
+<form id="application_form" onsubmit="return false;">
+  <label for="first_name">First Name *</label><input type="text" id="first_name" name="first_name" required>
+  <label for="last_name">Last Name *</label><input type="text" id="last_name" name="last_name" required>
+  <label for="email">Email *</label><input type="text" id="email" name="email" required>
+  <label for="resume_input">Resume/CV *</label><input type="file" id="resume_input" name="resume" required>
+  <button type="submit" id="decoy">Subscribe to job alerts</button>
+  <input type="submit" id="decoy2" value="Send">
+</form>
+</div>
+<div id="confirmation"></div>
+<script>
+function mark(id) { var i = document.createElement('i'); i.id = id; document.body.appendChild(i); }
+document.getElementById('decoy').addEventListener('click', function () { mark('decoy_clicked'); });
+document.getElementById('decoy2').addEventListener('click', function () { mark('decoy_clicked'); });
+var sa=document.getElementById('submit_app'); if (sa) sa.addEventListener('click', function () {
+  document.getElementById('application').style.display = 'none';
+  document.getElementById('confirmation').innerHTML = '<h2 id="submitted">Thank you for applying.</h2>';
+});
+</script>
+</body></html>

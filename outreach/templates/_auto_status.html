@@ -1,0 +1,14 @@
+{% if st.status %}
+<div id="auto-status" class="auto-status st-{{ st.status }}" role="status" aria-live="polite"
+     {% if st.status == 'running' %}hx-get="{{ url_for('job_hub_auto_status', jid=jid) }}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  {% if st.status == 'running' %}<span class="spinner" aria-hidden="true"></span>{% endif %}
+  <div>
+    <b>{{ {'running': 'Working…', 'done': 'Draft ready', 'no_email': 'No email found', 'error': 'Failed'}[st.status] }}</b>
+    <span class="small">{{ st.step }}</span>
+    {% if st.email %}<div class="small">To: <b>{{ st.email }}</b> <span class="muted">({{ st.source }})</span></div>{% endif %}
+    {% if st.status == 'done' %}<div class="small">CV: {{ 'tailored for this job' if st.cv else 'your main CV' }} (attached when you press Send)</div>
+      <a class="btn primary" href="{{ url_for('queue_page', tab='job_emails') }}">Review &amp; approve the draft</a>{% endif %}
+    {% if st.error %}<div class="small sev-high">{{ st.error }}</div>{% endif %}
+  </div>
+</div>
+{% else %}<div id="auto-status"></div>{% endif %}

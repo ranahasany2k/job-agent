@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Connections · Job Hunter{% endblock %}
+{% block body %}
+{% set tag_labels = {'hr': ('HR', 'ok'), 'senior': ('Senior', 'info'), 'peer': ('Peer', 'warn'), 'other': ('Other', 'idle')} %}
+<div class="page-head">
+  <h1>Connections</h1>
+  <span class="sub">LinkedIn's export no longer includes company/title (Dec 2026), so start from a company: open a search, pick a person, paste their profile here. Drafts appear on <a href="{{ url_for('linkedin_page') }}">/linkedin</a>; nothing is sent automatically.</span>
+</div>
+
+<div class="card flat">
+  <h3 style="margin-bottom:6px">How it works</h3>
+  <ol class="steps small" style="margin:0">
+    <li><b>Open search:</b> Click <i>My connections here</i>, <i>Recruiters / HR</i>, or <i>Leaders</i> on a target company card.</li>
+    <li><b>Open profile:</b> Pick someone relevant in LinkedIn search and copy their profile URL (<code>/in/...</code>).</li>
+    <li><b>Paste here:</b> Expand <i>Add a person you found</i> in that company's card, paste their details, and submit <i>Save &amp; draft</i>.</li>
+    <li><b>Send from LinkedIn page:</b> Review, approve, and send manually on <a href="{{ url_for('linkedin_page') }}">/linkedin</a>.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('connections_page') }}" class="row">
+    <input type="search" name="q" value="{{ q }}" placeholder="Filter target companies or job titles..." style="min-width:260px;flex:1">
+    <button class="ghost">Search</button>
+    {% if q %}<a class="btn ghost" href="{{ url_for('connections_page') }}">Clear</a>{% endif %}
+    <span class="spacer"></span>
+    <span class="small muted">
+      Companies: <b>{{ companies|length }}</b> · Saved contacts: <b>{{ stats.total }}</b>
+    </span>
+  </form>
+</div>
+
+{% for item in companies %}
+{% set top_job = item.jobs[0] if item.jobs else None %}
+{% set u_conn = item.links.connections|safe_url %}
+{% set u_rec = item.links.recruiters|safe_url %}
+{% set u_lead = item.links.leaders|safe_url %}
+<article class="card item">
+  <div class="item-title">
+    <b>{{ item.company }}</b>
+    {% if item.best_score %}<span class="score{% if item.best_score >= 8 %} hi{% elif item.best_score < 7 %} lo{% endif %}">{{ '%.1f'|format(item.best_score) }}</span>{% endif %}
+    {% if item.contacts %}<span class="chip">{{ item.contacts|length }} contact{{ '' if item.contacts|length == 1 else 's' }}</span>{% endif %}
+  </div>
+
+  {% if item.jobs %}
+  <div class="origin-lines small">
+    {% for j in item.jobs %}
+    {% set safe_jurl = j.url|safe_url %}
+    <div>
+      <b>Role:</b>
+      {% if safe_jurl %}<a href="{{ safe_jurl }}" target="_blank" rel="noopener">{{ j.title or 'Open role' }} ↗</a>{% else %}{{ j.title or 'Open role' }}{% endif %}
+      {% if j.source %}<span class="chip">{{ j.source }}</span>{% endif %}
+      {% if j.score %}<span class="chip">{{ '%.1f'|format(j.score) }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="actions">
+    {% if u_conn %}<a class="btn small primary" href="{{ u_conn }}" target="_blank" rel="noopener">My connections here ↗</a>{% endif %}
+    {% if u_rec %}<a class="btn small ghost" href="{{ u_rec }}" target="_blank" rel="noopener">Recruiters / HR ↗</a>{% endif %}
+    {% if u_lead %}<a class="btn small ghost" href="{{ u_lead }}" target="_blank" rel="noopener">Leaders ↗</a>{% endif %}
+  </div>
+
+  {% if item.contacts %}
+  <div class="table-wrap" style="margin-top:10px">
+    <table>
+      <thead><tr><th>Contact</th><th>Tag</th><th>Degree</th><th>Position</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for c in item.contacts %}
+        {% set lbl, cls = tag_labels.get(c.role_tag, ('Other', 'idle')) %}
+        {% set safe_purl = c.profile_url|safe_url %}
+        <tr>
+          <td>
+            <b>{{ c.full_name or 'Unknown' }}</b>
+            {% if safe_purl %}<div><a class="small" href="{{ safe_purl }}" target="_blank" rel="noopener">LinkedIn profile ↗</a></div>{% endif %}
+          </td>
+          <td><span class="badge {{ cls }}">{{ lbl }}</span></td>
+          <td><span class="chip">{{ '2nd+' if (c.degree or 1) >= 2 else '1st' }}</span></td>
+          <td class="small">{{ c.position or '' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('connections_draft', cid=c.id) }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input type="hidden" name="q" value="{{ q }}">
+              {% if top_job and top_job.id %}<input type="hidden" name="job_id" value="{{ top_job.id }}">{% elif top_job %}<input type="hidden" name="job_title" value="{{ top_job.title }}"><input type="hidden" name="company_name" value="{{ item.company }}">{% endif %}
+              <button class="small primary">Draft message</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <details class="edit" style="margin-top:10px">
+    <summary class="btn small ghost">Add a person you found</summary>
+    <form method="post" action="{{ url_for('connections_add') }}" class="editor row" style="gap:8px;align-items:flex-end">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="company" value="{{ item.company }}">
+      <input type="hidden" name="q" value="{{ q }}">
+      {% if top_job and top_job.id %}<input type="hidden" name="job_id" value="{{ top_job.id }}">{% elif top_job %}<input type="hidden" name="job_title" value="{{ top_job.title }}">{% endif %}
+      <label style="flex:2;min-width:210px">Profile URL
+        <input type="url" name="profile_url" required placeholder="https://www.linkedin.com/in/..." style="width:100%">
+      </label>
+      <label style="flex:1;min-width:150px">Full name
+        <input type="text" name="full_name" required maxlength="120" placeholder="Jane Doe" style="width:100%">
+      </label>
+      <label style="flex:1.5;min-width:170px">Position
+        <input type="text" name="position" maxlength="200" placeholder="Technical Recruiter" style="width:100%">
+      </label>
+      <label style="min-width:170px">Degree
+        <select name="degree" style="width:100%">
+          <option value="1">1st connection</option>
+          <option value="2">2nd–3rd: connection note</option>
+        </select>
+      </label>
+      <label class="inline small" style="padding:7px 4px">
+        <input type="checkbox" name="draft" value="1" checked> Draft message now
+      </label>
+      <button class="small primary">Save &amp; draft</button>
+    </form>
+  </details>
+</article>
+{% else %}
+<div class="empty">
+  <span class="big">🔍</span>
+  <p><b>No target companies found{% if q %} matching "{{ q }}"{% endif %}.</b></p>
+  <p class="small">Target companies appear automatically as jobs or outreach drafts are collected.</p>
+</div>
+{% endfor %}
+
+{% if csv_has_company %}
+<section class="card">
+  <div class="card-head">
+    <h2 style="margin:0">Well-placed connections</h2>
+    <span class="chip">{{ well_placed|length }}</span>
+  </div>
+  {% if well_placed %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Contact</th><th>Tag</th><th>Company</th><th>Position</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for c in well_placed %}
+        {% set lbl, cls = tag_labels.get(c.role_tag, ('Other', 'idle')) %}
+        {% set safe_purl = c.profile_url|safe_url %}
+        <tr>
+          <td>
+            <b>{{ c.full_name or 'Unknown' }}</b>
+            {% if safe_purl %}<div><a class="small" href="{{ safe_purl }}" target="_blank" rel="noopener">LinkedIn profile ↗</a></div>{% endif %}
+          </td>
+          <td><span class="badge {{ cls }}">{{ lbl }}</span></td>
+          <td>{{ c.company or '' }}</td>
+          <td class="small">{{ c.position or '' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('connections_draft', cid=c.id) }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input type="hidden" name="q" value="{{ q }}">
+              <button class="small primary">Draft message</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="small muted">No well-placed senior or HR connections matched your filter.</div>
+  {% endif %}
+</section>
+{% endif %}
+
+<details class="card">
+  <summary class="small muted">Optional: import Connections.csv (only exports made before Dec 2026 include company/title)</summary>
+  <div style="margin-top:10px">
+    <p class="small muted" style="margin:0 0 8px">
+      Total: <b>{{ stats.total }}</b> · HR: <b>{{ stats.hr }}</b> · Senior: <b>{{ stats.senior }}</b> · Last import: <b>{{ (stats.last_imported or 'never')[:16].replace('T', ' ') }}</b>
+    </p>
+    <form method="post" action="{{ url_for('connections_import') }}" enctype="multipart/form-data" class="row">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="file" name="file" accept=".csv" required>
+      <button class="primary">Import CSV</button>
+      <span class="small muted">Max 10 MB, parsed in memory.</span>
+    </form>
+  </div>
+</details>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Outreach · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Outreach</h1>
+  <span class="sub">Startups found by the pipeline, their research and pitch drafts.</span>
+</div>
+<div class="kpis">
+  <div class="kpi"><b>{{ total }}</b><span>companies tracked</span></div>
+  <div class="kpi"><b>{{ counts.get('drafted',0) }}</b><span>drafts to review</span></div>
+  <div class="kpi"><b>{{ counts.get('needs_contact',0) }}</b><span>need a recipient</span></div>
+  <div class="kpi"><b>{{ counts.get('approved',0) }}</b><span>approved, unsent</span></div>
+  <div class="kpi"><b>{{ counts.get('sent',0) }}</b><span>sent ({{ sent_today }}/{{ cap }} today)</span></div>
+  <div class="kpi"><b>{{ counts.get('new',0) }}</b><span>queued (not researched)</span></div>
+  <div class="kpi"><b>{{ counts.get('skipped',0) + counts.get('error',0) }}</b><span>skipped / error</span></div>
+</div>
+
+<div class="card row">
+  <div class="muted small">Sources:
+    {% for s, n in src_counts|dictsort %}<a class="chip" href="?source={{ s }}">{{ s }} · {{ n }}</a>{% endfor %}
+  </div>
+  <span style="flex:1"></span>
+  {% if last_run %}<span class="muted small">Last run #{{ last_run.id }} · {{ last_run.started_at[:16].replace('T',' ') }} UTC · {{ last_run.status }}</span>{% endif %}
+  <form method="post" action="{{ url_for('run_pipeline') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="small muted">new companies <input type="number" name="max_new" value="6" min="1" max="30" style="width:64px"></label>
+    <button class="primary" {% if run_active %}disabled{% endif %}>Run pipeline (drafts only)</button>
+  </form>
+</div>
+
+<form class="card row" method="get">
+  <select name="status"><option value="">all statuses</option>{% for s in statuses %}<option value="{{ s }}" {% if s==status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <input type="text" name="q" value="{{ q }}" placeholder="search name / domain">
+  {% if source %}<input type="hidden" name="source" value="{{ source }}"><span class="chip">source: {{ source }}</span>{% endif %}
+  <button>Filter</button> <a href="{{ url_for('index') }}" class="small">reset</a>
+</form>
+
+<div class="card table-wrap">
+<table>
+  <thead><tr><th>Company</th><th>Found via</th><th>Fit</th><th>Site issues</th><th>Draft</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  {% set issues = jload(r.site_issues, []) %}{% set flags = jload(r.grounding_flags, []) %}
+  <tr>
+    <td><a href="{{ url_for('company', cid=r.id) }}"><b>{{ r.name }}</b></a>
+        {% set safe_rweb = r.website|safe_url %}{% if safe_rweb %}<div class="small"><a href="{{ safe_rweb }}" target="_blank" rel="noopener">{{ r.key }}</a></div>{% endif %}
+        <div class="small muted">{{ (r.one_liner or '')[:110] }}</div></td>
+    <td>{% for s in jload(r.sources, []) %}<span class="chip">{{ s.source }}</span>{% endfor %}<div class="small muted">{{ r.batch or '' }}</div></td>
+    <td>{{ r.fit_score }}</td>
+    <td>{% if r.site_issues %}{{ issues|length }}
+          {% set hi = issues|selectattr('severity','equalto','high')|list %}{% if hi %}<span class="sev-high small">({{ hi|length }} high)</span>{% endif %}
+        {% else %}<span class="muted">–</span>{% endif %}</td>
+    <td>{% if r.draft_id %}critic {{ r.critic_score if r.critic_score is not none else '–' }}/10
+          {% if flags %}<div class="small sev-medium">{{ flags|length }} grounding flag(s)</div>{% endif %}
+          <div class="small muted">{{ r.recipient or 'no recipient' }}</div>
+        {% else %}<span class="muted">–</span>{% endif %}</td>
+    <td><span class="chip st-{{ r.status }}">{{ r.status }}</span>{% if r.status_note %}<div class="small muted">{{ r.status_note[:90] }}</div>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="6"><div class="empty" style="margin:8px 0">No companies match.</div></td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Apply: AI Engineer</title></head>
+<body>
+<h1>AI Engineer at Acme</h1>
+<form id="f" method="post" action="/agent_done">
+  <label for="name">Full name *</label><input id="name" name="name" type="text" required>
+  <label for="email">Email *</label><input id="email" name="email" type="email" required>
+  <label for="notes">Anything else?</label><textarea id="notes" name="notes"></textarea>
+  <button id="btn-submit" type="submit">Submit application</button>
+</form>
+<form id="g" method="get" action="/agent_get_done">
+  <input id="q" name="q" type="text">
+  <button id="g-submit" type="submit" style="display:none">Go</button>
+</form>
+<script>
+  if (location.search.indexOf('noconfirm') >= 0) {
+    document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); });
+  }
+</script>
+</body></html>

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_job_actions.html" import job_actions %}
+{% block title %}Today · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Today</h1>
+  <span class="sub">Everything that needs you, in one place. Nothing is sent or submitted unless you do it.</span>
+</div>
+
+<section class="today-grid" aria-label="To do">
+  {% for t in todo %}
+  <a class="card today-card{% if t.n %} has{% else %} done{% endif %}{% if t.urgent and t.n %} urgent{% endif %}" href="{{ t.href }}">
+    <div class="today-n">{{ t.n }}</div>
+    <div>
+      <div class="today-k">{{ t.label }}</div>
+      <div class="small muted">{{ t.hint }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</section>
+
+<section class="card" style="margin-top:16px">
+  <div class="item-title"><b>Auto-apply (executor)</b><span class="spacer"></span>
+    <a class="chip" href="{{ url_for('queue_page', tab='approved') }}#executor">Open controls →</a></div>
+  <p class="small" style="margin:6px 0 0">
+    {% if exec_state.running %}<span class="badge ok">running</span>{% else %}<span class="badge idle">stopped</span>{% endif %}
+    {{ ready.count }} approved job{{ '' if ready.count == 1 else 's' }} waiting{% if ready.by_engine %}:
+    {% for k, v in ready.by_engine.items() %}<span class="chip">{{ k }} {{ v }}</span>{% endfor %}{% endif %}
+  </p>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <div class="item-title"><b>Top LinkedIn jobs</b><span class="spacer"></span>
+    <a class="chip" href="{{ url_for('linkedin_jobs_page') }}">All LinkedIn jobs →</a></div>
+  {% if top_jobs %}
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Score</th><th>Time zone</th><th>Role</th><th>Company</th><th>Location</th><th>Ways to apply</th></tr></thead>
+    <tbody>
+    {% for r in top_jobs %}
+      {% set safe_u = r.url|safe_url %}
+      <tr>
+        <td>{{ r.score }}/10</td>
+        <td><span class="chip">{{ r.tz }}</span></td>
+        <td>{% if safe_u %}<a href="{{ safe_u }}" target="_blank" rel="noopener">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}</td>
+        <td>{{ r.company }}</td>
+        <td class="small">{{ r.location }}</td>
+        <td>{{ job_actions(r.company, r.url, compact=True) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <p class="small muted">No LinkedIn search yet. <a href="{{ url_for('linkedin_jobs_page') }}">Fetch LinkedIn jobs →</a></p>
+  {% endif %}
+</section>
+
+<style>
+.today-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.today-card{display:flex;gap:14px;align-items:center;color:inherit;text-decoration:none;padding:14px 16px}
+.today-card:hover{text-decoration:none;border-color:var(--accent-hi)}
+.today-n{font-size:28px;font-weight:700;min-width:44px;text-align:center}
+.today-k{font-weight:600}
+.today-card.done{opacity:.6}
+.today-card.urgent .today-n{color:var(--warn)}
+</style>
+{% endblock %}

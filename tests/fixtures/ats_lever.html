@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Acme - AI Engineer (Lever)</title></head>
+<body>
+<div class="content">
+<h2>AI Engineer</h2>
+<form class="application-form" method="post" action="#" onsubmit="return false;">
+  <div class="application-question">
+    <label for="name-input">Full name <span class="required">*</span></label>
+    <input type="text" id="name-input" name="name" required>
+  </div>
+  <div class="application-question">
+    <label for="email-input">Email <span class="required">*</span></label>
+    <input type="text" id="email-input" name="email" required>
+  </div>
+  <div class="application-question">
+    <label for="phone-input">Phone</label>
+    <input type="text" id="phone-input" name="phone">
+  </div>
+  <div class="application-question">
+    <label for="resume-upload-input">Resume/CV <span class="required">*</span></label>
+    <input type="file" id="resume-upload-input" name="resume" required>
+  </div>
+  <button type="button" id="btn-submit" class="postings-btn template-btn-submit">Submit application</button>
+</form>
+</div>
+<div id="confirmation" style="display:none"></div>
+<script>
+document.getElementById('btn-submit').addEventListener('click', function () {
+  document.querySelector('.application-form').style.display = 'none';
+  var c = document.getElementById('confirmation');
+  c.style.display = 'block';
+  c.innerHTML = '<h2 id="submitted">Application submitted!</h2><p>We have received your application.</p>';
+});
+</script>
+</body></html>

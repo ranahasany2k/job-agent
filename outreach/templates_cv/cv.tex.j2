@@ -1,0 +1,65 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=0.6in,bottom=0.6in,left=0.75in,right=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{headblue}{RGB}{26,60,107}
+
+\newcommand{\cvsection}[1]{%
+  \vspace{6pt}%
+  {\color{headblue}\bfseries\normalsize #1}%
+  \vspace{2pt}\hrule\vspace{4pt}%
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\begin{document}
+
+{\centering
+  {\color{headblue}\bfseries\Large \VAR{name|esc}}\\[3pt]
+\BLOCK{ if contact }
+  \VAR{contact|esc}\\
+\BLOCK{ endif }
+\par}
+\vspace{6pt}
+
+\BLOCK{ if summary }
+\cvsection{Professional Summary}
+\VAR{summary|esc}
+
+\BLOCK{ endif }
+\BLOCK{ if skills }
+\cvsection{Technical Skills}
+\VAR{skills|join(', ')|esc}
+
+\BLOCK{ endif }
+\BLOCK{ if experience }
+\cvsection{Work Experience}
+\BLOCK{ for e in experience }
+\noindent\textbf{\VAR{e.role|esc}} \hfill \textit{\VAR{e.period|esc}} \\
+\textit{\VAR{e.company|esc}}
+\BLOCK{ if e.bullets }
+\begin{itemize}[leftmargin=1.5em,topsep=2pt,itemsep=1pt,parsep=0pt]
+\BLOCK{ for b in e.bullets }
+  \item \VAR{b|esc}
+\BLOCK{ endfor }
+\end{itemize}
+\BLOCK{ endif }
+\vspace{3pt}
+
+\BLOCK{ endfor }
+\BLOCK{ endif }
+\BLOCK{ if education }
+\cvsection{Education}
+\BLOCK{ for ed in education }
+\noindent\textbf{\VAR{ed.degree|esc}} \hfill \textit{\VAR{ed.period|esc}} \\
+\VAR{ed.institution|esc}\BLOCK{ if ed.gpa } \hfill GPA: \VAR{ed.gpa|esc}\BLOCK{ endif } \\[4pt]
+\BLOCK{ endfor }
+\BLOCK{ endif }
+
+\end{document}

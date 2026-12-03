@@ -1,0 +1,42 @@
+[
+  {
+    "last_updated": 1732900000,
+    "legal": "By using Remote OK API you agree to link back to Remote OK."
+  },
+  {
+    "id": "109001",
+    "slug": "remote-senior-ai-systems-engineer-acme",
+    "company": "Acme Remote",
+    "position": "Senior AI Systems Engineer",
+    "tags": ["ai", "python", "pytorch"],
+    "location": "Worldwide",
+    "description": "<p>Design and deploy LLM inference pipelines.</p>",
+    "date": "2026-11-25T12:00:00+00:00",
+    "url": "https://remoteok.com/remote-jobs/remote-senior-ai-systems-engineer-acme",
+    "apply_url": "https://remoteok.com/l/109001"
+  },
+  {
+    "id": "109002",
+    "slug": "remote-computer-vision-engineer-visionco",
+    "company": "VisionCo",
+    "position": "Computer Vision Engineer",
+    "tags": ["cv", "opencv", "pytorch"],
+    "location": "Remote - EMEA",
+    "description": "<p>Real-time object detection on edge devices.</p>",
+    "date": "2026-11-26T09:00:00+00:00",
+    "url": "https://remoteok.com/remote-jobs/remote-computer-vision-engineer-visionco",
+    "apply_url": "https://jobs.lever.co/visionco/109002"
+  },
+  {
+    "id": "109003",
+    "slug": "remote-account-executive-salesco",
+    "company": "SalesCo",
+    "position": "Account Executive",
+    "tags": ["sales"],
+    "location": "US Only",
+    "description": "<p>Enterprise SaaS sales.</p>",
+    "date": "2026-11-26T11:00:00+00:00",
+    "url": "https://remoteok.com/remote-jobs/remote-account-executive-salesco",
+    "apply_url": "https://remoteok.com/l/109003"
+  }
+]

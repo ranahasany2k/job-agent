@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Acme - AI Engineer (Greenhouse)</title></head>
+<body>
+<div id="app_body">
+<h1 class="app-title">AI Engineer</h1>
+<div id="application">
+<form id="application_form" method="post" action="#" onsubmit="return false;">
+  <div class="field">
+    <label for="first_name">First Name <span>*</span></label>
+    <input type="text" id="first_name" name="job_application[first_name]" required>
+  </div>
+  <div class="field">
+    <label for="last_name">Last Name <span>*</span></label>
+    <input type="text" id="last_name" name="job_application[last_name]" required>
+  </div>
+  <div class="field">
+    <label for="email">Email <span>*</span></label>
+    <input type="text" id="email" name="job_application[email]" required>
+  </div>
+  <div class="field">
+    <label for="phone">Phone</label>
+    <input type="text" id="phone" name="job_application[phone]">
+  </div>
+  <div class="field">
+    <label for="resume_input">Resume/CV <span>*</span></label>
+    <input type="file" id="resume_input" name="job_application[resume]" required>
+  </div>
+  <div id="submit_buttons">
+    <input type="button" id="submit_app" value="Submit Application">
+  </div>
+</form>
+</div>
+</div>
+<div id="confirmation" style="display:none"></div>
+<script>
+document.getElementById('submit_app').addEventListener('click', function () {
+  document.getElementById('application').style.display = 'none';
+  var c = document.getElementById('confirmation');
+  c.style.display = 'block';
+  c.innerHTML = '<h2 id="submitted">Thank you for applying.</h2><p>Your application has been submitted.</p>';
+});
+</script>
+</body></html>

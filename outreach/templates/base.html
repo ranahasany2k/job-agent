@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Job Hunter{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('today_page') }}"><span class="bolt">&#9889;</span>JobHunter</a>
+    {% include "_counts.html" %}
+    <div class="side-foot">
+      <a href="{{ url_for('runs') }}"{% if active_nav == 'runs' %} class="active"{% endif %}>Pipeline runs</a>
+      {% if run_active %}<span class="badge info">pipeline running</span>{% endif %}
+      <span class="safety">Nothing is sent or submitted unless you approve it.</span>
+    </div>
+  </aside>
+  <main class="main" id="main" tabindex="-1">
+    {% if request.endpoint in ('queue_page', 'stats_page', 'today_page') %}{% include "_stats.html" %}{% endif %}
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}{% if cat == 'li_draft' %}<div class="flash" role="status">{{ m }} — <a href="{{ url_for('linkedin_page') }}">Open LinkedIn page →</a></div>{% else %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endif %}{% endfor %}{% endwith %}
+    {% block body %}{% endblock %}
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+<script>
+document.addEventListener("htmx:responseError", function (e) {
+  var code = e.detail && e.detail.xhr ? e.detail.xhr.status : "?";
+  var box = document.createElement("div");
+  box.className = "flash error";
+  box.textContent = "Action failed (HTTP " + code + "). Nothing was changed - reload and try again.";
+  box.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:999;background:#7f1d1d;color:#fee2e2;padding:10px 14px;border-radius:8px";
+  document.body.appendChild(box);
+  setTimeout(function () { box.remove(); }, 6000);
+});
+</script>
+</body>
+</html>

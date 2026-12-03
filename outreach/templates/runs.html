@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Runs · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Pipeline runs</h1>
+  <span class="sub">Last 30 outreach pipeline runs.</span>
+</div>
+<div class="card table-wrap">
+<table><thead><tr><th>#</th><th>Started (UTC)</th><th>Status</th><th>Sources</th><th>Result</th></tr></thead><tbody>
+{% for r in runs %}{% set s = jload(r.stats, {}) %}
+<tr><td>{{ r.id }}</td><td>{{ (r.started_at or '')[:16].replace('T',' ') }}<div class="small muted">LLM: {{ s.llm_backend }}</div></td>
+<td><span class="chip st-{{ 'sent' if r.status=='ok' else 'error' if r.status=='error' else 'drafted' }}">{{ r.status }}</span></td>
+<td>{% for name, st in (s.sources or {}).items() %}<div class="small">{{ name }}: {% if st.ok %}{{ st.count }} leads ({{ st.seconds }}s){% else %}<span class="sev-high">{{ st.error }}</span>{% endif %}</div>{% endfor %}</td>
+<td class="small">seen {{ s.leads_seen }} · new {{ s.new_companies }}<br>{% for k, v in (s.processed or {}).items() %}{{ k }}: {{ v }} {% endfor %}{% if s.error %}<div class="sev-high">{{ s.error }}</div>{% endif %}
+<details><summary class="muted">log</summary><pre class="small">{{ (r.log or '')[-6000:] }}</pre></details></td></tr>
+{% else %}<tr><td colspan="5"><div class="empty" style="margin:8px 0">No runs yet.</div></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

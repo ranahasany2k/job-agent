@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Acme - AI Engineer (Lever job page)</title></head>
+<body>
+<h2>AI Engineer</h2>
+<a class="postings-btn template-btn-submit" id="apply-link" href="#">Apply for this job</a>
+<div id="formwrap" style="display:none">
+<form class="application-form" onsubmit="return false;">
+  <label for="name-input">Full name *</label><input type="text" id="name-input" name="name" required>
+  <label for="email-input">Email *</label><input type="text" id="email-input" name="email" required>
+  <label for="resume-upload-input">Resume/CV *</label><input type="file" id="resume-upload-input" name="resume" required>
+  <button type="button" id="btn-submit">Submit application</button>
+</form>
+</div>
+<script>
+document.getElementById('apply-link').addEventListener('click', function (e) {
+  e.preventDefault(); document.getElementById('formwrap').style.display = 'block';
+});
+document.getElementById('btn-submit').addEventListener('click', function () {
+  document.body.innerHTML = '<h2 id="submitted">Application submitted!</h2>';
+});
+</script>
+</body></html>

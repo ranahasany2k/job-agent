@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Acme - AI Engineer (Ashby)</title></head>
+<body>
+<div id="root">
+<h1>AI Engineer</h1>
+<form class="ashby-application-form" onsubmit="return false;">
+  <div>
+    <label for="_systemfield_name">Name <span>*</span></label>
+    <input type="text" id="_systemfield_name" name="_systemfield_name" required>
+  </div>
+  <div>
+    <label for="_systemfield_email">Email <span>*</span></label>
+    <input type="text" id="_systemfield_email" name="_systemfield_email" required>
+  </div>
+  <div>
+    <label for="resume_upload">Resume <span>*</span></label>
+    <input type="file" id="resume_upload" name="_systemfield_resume" required>
+  </div>
+  <button type="button" id="ashby_submit">Submit Application</button>
+</form>
+</div>
+<div id="confirmation" style="display:none"></div>
+<script>
+document.getElementById('ashby_submit').addEventListener('click', function () {
+  document.querySelector('form').style.display = 'none';
+  var c = document.getElementById('confirmation');
+  c.style.display = 'block';
+  c.innerHTML = '<h2 id="submitted">Success</h2><p>Your application was successfully submitted. Thank you!</p>';
+});
+</script>
+</body></html>

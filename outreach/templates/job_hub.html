@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · Job Hunter{% endblock %}
+{% block body %}
+{% set safe_u = job.url|safe_url %}
+<div class="page-head">
+  <h1>{{ job.title }} <span class="co">· {{ job.company }}</span></h1>
+  <span class="sub">{{ job.location or '' }}{% if job.score is not none %} · score {{ '%g'|format(job.score) }}/10{% endif %} · status <span class="badge st-{{ job.status }}">{{ job.status|human_code }}</span></span>
+</div>
+
+<section class="card" aria-labelledby="h-ways">
+  <h2 id="h-ways">Choose how to apply</h2>
+  <div class="ways">
+    <div class="way">
+      <h3>Apply yourself</h3>
+      <p class="small muted">Open the posting on {{ (job.source or 'the site')|human_code }} and apply by hand, then record it here.</p>
+      <div class="row">
+        {% if safe_u %}<a class="btn" href="{{ safe_u }}" target="_blank" rel="noopener">Open posting ↗</a>{% endif %}
+        {% if job.status != 'applied' %}
+        <form method="post" action="{{ url_for('job_hub_mark_applied', jid=job.id) }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="ghost">Mark as applied</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    <div class="way">
+      <h3>Auto-apply</h3>
+      <p class="small muted">The executor fills the form for you after you approve it in the Review queue.</p>
+      <div class="row"><a class="btn" href="{{ url_for('queue_page', tab='jobs') }}#job-{{ job.id }}">Open in Review queue</a></div>
+    </div>
+    <div class="way">
+      <h3>Email HR directly</h3>
+      <p class="small muted">One click: finds the HR email, tailors your CV, writes the email. You approve before anything is sent.</p>
+      <div class="row">
+        <form method="post" action="{{ url_for('job_hub_auto_email', jid=job.id) }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="primary"{% if auto.status == 'running' %} disabled{% endif %}>Email HR for me</button>
+        </form>
+      </div>
+    </div>
+    <div class="way">
+      <h3>Ask a connection</h3>
+      <p class="small muted">{% if contacts %}You know {{ contacts|length }} {{ 'person' if contacts|length == 1 else 'people' }} at {{ job.company }}.{% else %}No saved connections yet; search LinkedIn below.{% endif %}</p>
+      <div class="row"><a class="btn" href="{{ links.connections }}" target="_blank" rel="noopener">My connections on LinkedIn ↗</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="email" aria-labelledby="h-email">
+  <div class="card-head"><h2 id="h-email">Recruiter / HR emails</h2>{% if drafting %}<span class="badge info">Writing draft…</span>{% endif %}</div>
+  {% with st=auto, jid=job.id %}{% include "_auto_status.html" %}{% endwith %}
+  <form method="post" action="{{ url_for('job_hub_find_emails', jid=job.id) }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="website" class="small">Company website</label>
+    <input id="website" type="url" name="website" value="{{ website }}" placeholder="https://company.com…" autocomplete="off" style="min-width:260px">
+    <button class="ghost">Search website for emails</button>
+  </form>
+  <form method="post" action="{{ url_for('job_hub_email_draft', jid=job.id) }}" style="margin-top:12px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="website" value="{{ website }}">
+    {% if emails %}
+    <table class="table compact">
+      <thead><tr><th></th><th>Email</th><th>Type</th><th>Found in</th></tr></thead>
+      <tbody>
+      {% for e in emails %}
+        <tr>
+          <td><input type="radio" name="email" id="em-{{ loop.index }}" value="{{ e.email }}"{% if loop.first %} checked{% endif %}></td>
+          <td><label for="em-{{ loop.index }}"><b>{{ e.email }}</b></label></td>
+          <td><span class="badge {{ 'ok' if e.rank == 0 else ('info' if e.rank == 1 else 'idle') }}">{{ e.label }}</span></td>
+          <td class="small muted">{{ e.source }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty small">No email found yet. Add the company website above and search it, or find a recruiter with the LinkedIn links below and type their email here.</p>
+    {% endif %}
+    <div class="row" style="margin-top:10px">
+      <label for="custom_email" class="small">Or type an email</label>
+      <input id="custom_email" type="email" name="custom_email" placeholder="recruiter@company.com…" autocomplete="off" spellcheck="false">
+      <button{% if drafting %} disabled{% endif %}>Draft cold email with CV</button>
+    </div>
+    <p class="small faint">The draft goes to Review queue → Job emails. Your CV is attached when you press Send.</p>
+  </form>
+  {% if drafts %}
+  <h3 class="sub-h">Drafts for this job</h3>
+  <ul class="plain">
+    {% for d in drafts %}<li><span class="badge st-{{ d.status }}">{{ d.status|human_code }}</span> {{ d.recipient or 'no recipient' }} — {{ d.subject or '(no subject)' }} <a href="{{ url_for('queue_page', tab='job_emails') }}">open queue</a></li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section class="card" id="people" aria-labelledby="h-people">
+  <h2 id="h-people">Your connections at {{ job.company }}</h2>
+  {% if contacts %}
+  <table class="table compact">
+    <thead><tr><th>Name</th><th>Role</th><th>Type</th><th></th></tr></thead>
+    <tbody>
+    {% for p in contacts %}
+      <tr>
+        <td>{% set pu = p.profile_url|safe_url %}{% if pu %}<a href="{{ pu }}" target="_blank" rel="noopener">{{ p.full_name }}</a>{% else %}{{ p.full_name }}{% endif %}</td>
+        <td class="small">{{ p.position or '' }}</td>
+        <td><span class="badge {{ 'ok' if p.role_tag == 'hr' else 'idle' }}">{{ p.role_tag|human_code }}</span></td>
+        <td>
+          <form method="post" action="{{ url_for('connections_draft', cid=p.id) }}" class="inline">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="job_id" value="{{ job.id }}">
+            <button class="ghost">Draft referral message</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty small">No saved connections at this company. Use the searches below (they open LinkedIn in your browser), then save people on the People page.</p>
+  {% endif %}
+  <div class="row" style="margin-top:10px">
+    <a class="btn" href="{{ links.connections }}" target="_blank" rel="noopener">My 1st-degree here ↗</a>
+    <a class="btn" href="{{ links.second }}" target="_blank" rel="noopener">2nd-degree (via mutuals) ↗</a>
+    <a class="btn" href="{{ links.recruiters }}" target="_blank" rel="noopener">Recruiters / HR ↗</a>
+    <a class="btn" href="{{ links.leaders }}" target="_blank" rel="noopener">Hiring managers ↗</a>
+    <a class="btn ghost" href="{{ url_for('connections_page', q=job.company) }}">Save a contact</a>
+  </div>
+</section>
+{% endblock %}

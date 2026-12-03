@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Acme - AI Engineer (Ashby job page)</title></head>
+<body>
+<h1>AI Engineer</h1>
+<a id="apply-link" href="#">Apply for this Job</a>
+<div id="formwrap" style="display:none">
+<form class="ashby-application-form" onsubmit="return false;">
+  <label for="_systemfield_name">Name *</label><input type="text" id="_systemfield_name" name="_systemfield_name" required>
+  <label for="_systemfield_email">Email *</label><input type="text" id="_systemfield_email" name="_systemfield_email" required>
+  <label for="resume_upload">Resume *</label><input type="file" id="resume_upload" name="_systemfield_resume" required>
+  <button type="button" id="ashby_submit">Submit Application</button>
+</form>
+</div>
+<script>
+document.getElementById('apply-link').addEventListener('click', function (e) {
+  e.preventDefault(); document.getElementById('formwrap').style.display = 'block';
+});
+document.getElementById('ashby_submit').addEventListener('click', function () {
+  document.body.innerHTML = '<h2 id="submitted">Success</h2>';
+});
+</script>
+</body></html>

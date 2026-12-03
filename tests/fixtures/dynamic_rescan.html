@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dynamic Rescan Fixture</title></head>
+<body>
+  <button type="button" id="bg-submit" onclick="document.getElementById('confirmation').style.display='block'">Submit application</button>
+  <div id="modal" class="jobs-easy-apply-content" role="dialog">
+    <div class="field">
+      <label for="reloc-sel">Willing to relocate?</label>
+      <select id="reloc-sel" name="reloc">
+        <option value="">Select</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+      </select>
+    </div>
+    <div id="dyn-wrap" class="field" style="display:none">
+      <label for="dyn-q">What is your favorite Mars rock?</label>
+      <input id="dyn-q" name="marsRock" type="text">
+    </div>
+    <button type="button" id="next-btn">Next</button>
+  </div>
+  <div id="confirmation" style="display:none">Application submitted</div>
+  <script>
+    document.getElementById("reloc-sel").addEventListener("change", (e) => {
+      if (e.target.value) {
+        document.getElementById("dyn-wrap").style.display = "block";
+      }
+    });
+    document.getElementById("next-btn").addEventListener("click", () => {
+      window.__nextClicked = true;
+    });
+  </script>
+</body>
+</html>

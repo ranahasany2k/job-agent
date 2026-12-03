@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Stats · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Stats</h1>
+  <span class="sub">Last 30 days, since {{ since }}</span>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><b>{{ totals.applied }}</b><span>applications (30 days)</span></div>
+  <div class="kpi"><b>{{ totals.emails }}</b><span>emails sent (30 days)</span></div>
+  <div class="kpi"><b class="ok">{{ totals.replies }}</b><span>LinkedIn replies (30 days)</span></div>
+  {% for st in ['awaiting_approval', 'approved', 'applied', 'needs_you', 'failed'] %}
+  <div class="kpi"><b>{{ by_status.get(st, 0) }}</b><span>jobs {{ st.replace('_', ' ') }}</span></div>
+  {% endfor %}
+</div>
+
+<div class="card table-wrap">
+  <div class="card-head">
+    <h3>Per day</h3><span class="spacer"></span>
+    <span class="legend"><span><i></i>applied</span><span><i class="emails"></i>emails</span><span><i class="replies"></i>replies</span></span>
+  </div>
+  <table>
+    <thead><tr><th>Day</th><th class="num">Applied</th><th class="num">Emails</th><th class="num">Replies</th><th style="width:40%">Activity</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr class="day-row">
+      <td>{{ r.day }}</td>
+      <td class="num">{{ r.applied }}</td>
+      <td class="num">{{ r.emails }}</td>
+      <td class="num">{{ r.replies }}</td>
+      <td>
+        <div class="bars" aria-hidden="true">
+          {% for key in ['applied', 'emails', 'replies'] %}{% set n = r[key] %}
+          <span class="bar {{ key }}{% if not n %} zero{% endif %}" style="width:{{ ((100 * n / peak)|round|int) if n else 1 }}%"></span>
+          {% endfor %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

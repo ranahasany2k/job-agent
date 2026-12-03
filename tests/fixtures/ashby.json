@@ -1,0 +1,252 @@
+{
+ "jobs": [
+  {
+   "id": "9b33ebe7-e829-4f03-97ba-5c94dbd7daf6",
+   "title": "Member of Technical Staff - Systems",
+   "department": "Engineering Department",
+   "team": "Engineering Department",
+   "employmentType": "FullTime",
+   "location": "New York",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [
+    {
+     "location": "San Francisco",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "California",
+       "addressCountry": "USA",
+       "addressLocality": "San Francisco"
+      }
+     }
+    }
+   ],
+   "publishedAt": "2024-10-23T20:10:46.053+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "OnSite",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "new york",
+     "addressCountry": "United States",
+     "addressLocality": "new york"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/modal/9b33ebe7-e829-4f03-97ba-5c94dbd7daf6",
+   "applyUrl": "https://jobs.ashbyhq.com/modal/9b33ebe7-e829-4f03-97ba-5c94dbd7daf6/application",
+   "descriptionHtml": "<h2><strong>About Us:<br /></strong>AI needs a new infrastructure layer. We're building it at Modal.</h2><p style=\"min-height:1.5em\">Every era of computing brought new workloads that previous infrastructure couldn't support: mainframes, databases, and the cloud. Each time, the company that rebuilt the layer underneath defined the decade. AI is no different, except it touches everything instead of one slice, and the window to build the layer underneath it is open right now.</p><p style=\"min-heigh",
+   "descriptionPlain": "ABOUT US:\nAI NEEDS A NEW INFRASTRUCTURE LAYER. WE'RE BUILDING IT AT MODAL.\n\nEvery era of computing brought new workloads that previous infrastructure couldn't support: mainframes, databases, and the cloud. Each time, the company that rebuilt the layer underneath defined the decade. AI is no different, except it touches everything instead of one slice, and the window to build the layer underneath it is open right now.\n\n\nOur customers include category-defining companies like Ramp https://modal.com",
+   "compensation": {
+    "compensationTierSummary": "$220K – $300K • Offers Equity",
+    "scrapeableCompensationSalarySummary": "$220K - $300K",
+    "compensationTiers": [
+     {
+      "id": "d6e49a6d-4585-436a-aa66-d7be07dc1f81",
+      "tierSummary": "$220K – $300K • Offers Equity",
+      "title": null,
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "9aa6563b-f21c-4131-a2a5-c332180f66b9",
+        "summary": "Offers Equity",
+        "compensationType": "EquityPercentage",
+        "interval": "NONE",
+        "currencyCode": null,
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "fe1bbfe9-7765-42d4-82e7-c2bc1ee4eba3",
+        "summary": "$220K – $300K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": 220000,
+        "maxValue": 300000
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "EquityPercentage",
+      "interval": "NONE",
+      "currencyCode": null,
+      "minValue": null,
+      "maxValue": null
+     },
+     {
+      "compensationType": "Salary",
+      "interval": "1 YEAR",
+      "currencyCode": "USD",
+      "minValue": 220000,
+      "maxValue": 300000
+     }
+    ]
+   }
+  },
+  {
+   "id": "9fadb51f-ce11-41b1-84d5-470e66cc8ee9",
+   "title": "Forward Deployed Engineer - ML",
+   "department": "Engineering Department",
+   "team": "Engineering Department",
+   "employmentType": "FullTime",
+   "location": "New York",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [
+    {
+     "location": "San Francisco",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "California",
+       "addressCountry": "USA",
+       "addressLocality": "San Francisco"
+      }
+     }
+    },
+    {
+     "location": "London",
+     "address": {
+      "postalAddress": {}
+     }
+    }
+   ],
+   "publishedAt": "2026-02-23T19:17:06.760+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "OnSite",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "new york",
+     "addressCountry": "United States",
+     "addressLocality": "new york"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/modal/9fadb51f-ce11-41b1-84d5-470e66cc8ee9",
+   "applyUrl": "https://jobs.ashbyhq.com/modal/9fadb51f-ce11-41b1-84d5-470e66cc8ee9/application",
+   "descriptionHtml": "<h2><strong>About Us:<br /></strong>AI needs a new infrastructure layer. We're building it at Modal.</h2><p style=\"min-height:1.5em\">Every era of computing brought new workloads that previous infrastructure couldn't support: mainframes, databases, and the cloud. Each time, the company that rebuilt the layer underneath defined the decade. AI is no different, except it touches everything instead of one slice, and the window to build the layer underneath it is open right now.</p><p style=\"min-heigh",
+   "descriptionPlain": "ABOUT US:\nAI NEEDS A NEW INFRASTRUCTURE LAYER. WE'RE BUILDING IT AT MODAL.\n\nEvery era of computing brought new workloads that previous infrastructure couldn't support: mainframes, databases, and the cloud. Each time, the company that rebuilt the layer underneath defined the decade. AI is no different, except it touches everything instead of one slice, and the window to build the layer underneath it is open right now.\n\n\nOur customers include category-defining companies like Ramp https://modal.com",
+   "compensation": {
+    "compensationTierSummary": "$180K – $250K • Offers Equity",
+    "scrapeableCompensationSalarySummary": "$180K - $250K",
+    "compensationTiers": [
+     {
+      "id": "9af714c2-dcbf-4d19-b38f-83225a55fc06",
+      "tierSummary": "$180K – $250K • Offers Equity",
+      "title": null,
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "51956019-91c4-4268-aeb9-d2e686d4c70d",
+        "summary": "Offers Equity",
+        "compensationType": "EquityCashValue",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "d713c2c1-c6a4-4179-a4ed-e4f799e9ced8",
+        "summary": "$180K – $250K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": 180000,
+        "maxValue": 250000
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "EquityCashValue",
+      "interval": "1 YEAR",
+      "currencyCode": "USD",
+      "minValue": null,
+      "maxValue": null
+     },
+     {
+      "compensationType": "Salary",
+      "interval": "1 YEAR",
+      "currencyCode": "USD",
+      "minValue": 180000,
+      "maxValue": 250000
+     }
+    ]
+   }
+  },
+  {
+   "id": "225b43d8-ef14-4082-b16e-005c74b42957",
+   "title": "Business Operations Manager",
+   "department": "G&A Department",
+   "team": "BizOps",
+   "employmentType": "FullTime",
+   "location": "New York",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [],
+   "publishedAt": "2026-01-29T00:10:46.563+00:00",
+   "isListed": true,
+   "isRemote": null,
+   "workplaceType": null,
+   "address": {
+    "postalAddress": {
+     "addressRegion": "new york",
+     "addressCountry": "United States",
+     "addressLocality": "new york"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/modal/225b43d8-ef14-4082-b16e-005c74b42957",
+   "applyUrl": "https://jobs.ashbyhq.com/modal/225b43d8-ef14-4082-b16e-005c74b42957/application",
+   "descriptionHtml": "<h2><strong>About Us:<br /></strong>AI needs a new infrastructure layer. We're building it at Modal.</h2><p style=\"min-height:1.5em\">Every era of computing brought new workloads that previous infrastructure couldn't support: mainframes, databases, and the cloud. Each time, the company that rebuilt the layer underneath defined the decade. AI is no different, except it touches everything instead of one slice, and the window to build the layer underneath it is open right now.</p><p style=\"min-heigh",
+   "descriptionPlain": "ABOUT US:\nAI NEEDS A NEW INFRASTRUCTURE LAYER. WE'RE BUILDING IT AT MODAL.\n\nEvery era of computing brought new workloads that previous infrastructure couldn't support: mainframes, databases, and the cloud. Each time, the company that rebuilt the layer underneath defined the decade. AI is no different, except it touches everything instead of one slice, and the window to build the layer underneath it is open right now.\n\n\nOur customers include category-defining companies like Ramp https://modal.com",
+   "compensation": {
+    "compensationTierSummary": "$140K – $190K • Offers Equity",
+    "scrapeableCompensationSalarySummary": "$140K - $190K",
+    "compensationTiers": [
+     {
+      "id": "16d337bb-f0bd-43db-bf7a-50a4051c6e3c",
+      "tierSummary": "$140K – $190K • Offers Equity",
+      "title": null,
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "b06f9d39-6ea0-4efe-8b67-d0d0ed38c059",
+        "summary": "Offers Equity",
+        "compensationType": "EquityPercentage",
+        "interval": "NONE",
+        "currencyCode": null,
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "09e63d2b-5019-4b73-ac31-5435ca8e7cdb",
+        "summary": "$140K – $190K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": 140000,
+        "maxValue": 190000
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "EquityPercentage",
+      "interval": "NONE",
+      "currencyCode": null,
+      "minValue": null,
+      "maxValue": null
+     },
+     {
+      "compensationType": "Salary",
+      "interval": "1 YEAR",
+      "currencyCode": "USD",
+      "minValue": 140000,
+      "maxValue": 190000
+     }
+    ]
+   }
+  }
+ ],
+ "apiVersion": "1"
+}

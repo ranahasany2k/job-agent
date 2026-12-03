@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Jobs · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Jobs</h1>
+  <span class="sub">Paste a job post and get a tailored email plus a LinkedIn note. Nothing is sent.</span>
+</div>
+{% set working = jobs|selectattr('status','in',['queued','working'])|list %}
+{% if working %}<meta http-equiv="refresh" content="10">{% endif %}
+<div class="grid2">
+<div>
+<div class="card">
+  <h2 style="margin-top:0">Apply from LinkedIn post</h2>
+  <p class="small muted">Paste a public LinkedIn post link, the post text, or screenshot(s) (up to 4 PNG/JPEG/WebP, max 5 MB each). AI extracts the role &amp; email and adds a draft to the Queue (your CV is attached when you approve &amp; send).</p>
+  <form method="post" action="{{ url_for('jobs_from_post') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p><label class="small muted">LinkedIn post link</label><br><input type="text" name="url" style="width:100%" placeholder="https://www.linkedin.com/posts/..."></p>
+    <p><label class="small muted">or paste post text</label>
+      <textarea name="text" style="min-height:140px" placeholder="Paste the LinkedIn post text here..."></textarea></p>
+    <p><label class="small muted">Post image(s) (PNG/JPEG/WebP, max 4, 5 MB each)</label><br><input type="file" name="images" multiple accept="image/*"></p>
+    <button class="primary">Extract &amp; draft email</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Job post → tailored email</h2>
+  <ol class="steps small">
+    <li>Open the job on LinkedIn (or any job site). Copy the <b>link</b> and the full <b>job description</b> text.</li>
+    <li>Fill the form and press <b>Draft email</b>. The AI writes the email and a LinkedIn note, then a "hiring manager" critic scores and revises it (about 1 minute).</li>
+    <li>Open the draft, check it, add the hiring email if missing, <b>Approve</b>, type <b>SEND</b>. Nothing is sent before that.</li>
+  </ol>
+  <form method="post" action="{{ url_for('jobs_new') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p><label class="small muted">Job link (LinkedIn or other)</label><br><input type="text" name="url" style="width:100%" placeholder="https://www.linkedin.com/jobs/view/..."></p>
+    <div class="row">
+      <p style="flex:1"><label class="small muted">Company name *</label><br><input type="text" name="company_name" required style="width:100%"></p>
+      <p style="flex:1"><label class="small muted">Job title *</label><br><input type="text" name="job_title" required style="width:100%" placeholder="AI Engineer"></p>
+    </div>
+    <div class="row">
+      <p style="flex:1"><label class="small muted">Company website (optional, used for research)</label><br><input type="text" name="website" style="width:100%" placeholder="https://company.com"></p>
+      <p style="flex:1"><label class="small muted">Hiring email (optional, if listed in the post)</label><br><input type="email" name="recipient" style="width:100%" placeholder="jobs@company.com"></p>
+    </div>
+    <p><label class="small muted">Job description * (paste it; LinkedIn cannot be read automatically)</label>
+      <textarea name="jd_text" style="min-height:220px" placeholder="Paste the full job description here..."></textarea></p>
+    <button class="primary">Draft email (no sending)</button>
+  </form>
+</div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">Your job posts</h3>
+  {% if working %}<p class="small muted">Drafting in progress, this page refreshes every 10 s…</p>{% endif %}
+  <table>
+    <thead><tr><th>#</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for j in jobs %}
+    <tr>
+      <td>{{ j.id }}</td>
+      <td><b>{{ j.job_title }}</b><div class="small muted">{{ j.company_name }}{% set safe_jurl = j.url|safe_url %}{% if safe_jurl %} · <a href="{{ safe_jurl }}" target="_blank" rel="noopener">job ↗</a>{% endif %}</div></td>
+      <td><span class="chip st-{{ 'drafted' if j.status=='drafted' else ('error' if j.status=='error' else 'needs_contact') }}">{{ j.status }}</span>
+        <div class="small muted">{{ j.note if j.status != 'queued' else '' }}</div></td>
+      <td class="row">
+        {% if j.company_id %}<a href="{{ url_for('company', cid=j.company_id) }}">open draft →</a>{% endif %}
+        {% if j.status in ('drafted','error') %}<form method="post" action="{{ url_for('jobs_retry', jid=j.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="small">re-draft</button></form>{% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="4"><div class="empty" style="margin:8px 0">No job posts yet. Paste one on the left.</div></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+</div>
+{% endblock %}

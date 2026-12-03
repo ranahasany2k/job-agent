@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Modal scope fixture</title></head>
+<body>
+  <header><input type="text" aria-label="Search" placeholder="Search jobs"></header>
+  <main>
+    <h1>Engineer</h1>
+    <div role="dialog" aria-label="Apply" id="dlg">
+      <div class="field">
+        <label for="cc">Phone country code</label>
+        <select id="cc" name="cc"><option value="pk">Pakistan (+92)</option><option value="ae">UAE (+971)</option></select>
+      </div>
+      <div class="field">
+        <label for="mob">Mobile phone number</label>
+        <input id="mob" name="mobile" type="tel">
+      </div>
+    </div>
+  </main>
+  <footer>
+    <label for="lang">Select language</label>
+    <select id="lang" name="lang"><option>English</option><option>Deutsch</option></select>
+  </footer>
+</body>
+</html>

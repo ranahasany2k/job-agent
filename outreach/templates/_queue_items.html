@@ -1,0 +1,252 @@
+{% from "_job_actions.html" import job_actions %}
+{% macro state_cls(state) -%}{{ 'ok' if state == 'ready' else ('warn' if state in ('missing_email', 'duplicate') else 'bad') }}{%- endmacro %}
+
+{% macro source_chips(items) %}
+{% if items %}
+<div class="source-filters" role="group" aria-label="Filter by source">
+  <button type="button" class="chip filter-chip active" data-filter-source="" onclick="filterSource(this)">All <span class="fcount">{{ items|length }}</span></button>
+  {% for lbl, grp in items|groupby('origin.source_label') %}
+    {% if lbl %}
+    <button type="button" class="chip filter-chip" data-filter-source="{{ lbl }}" onclick="filterSource(this)">{{ lbl }} <span class="fcount">{{ grp|length }}</span></button>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro origin_block(o) %}
+<div class="origin-lines small">
+  <div><b>Found:</b> {{ o.found }}</div>
+  <div><b>Done:</b> {{ o.done|join(' · ') if o.done else 'Pending' }}</div>
+  <div><b>On approve:</b> {{ o.on_approve }}</div>
+</div>
+{% endmacro %}
+
+{% macro source_badge(o, fallback_url='') %}
+{% if o.source_label %}
+  {% set safe_src = (o.source_url or fallback_url)|safe_url %}
+  {% if safe_src %}
+    <a class="badge-src src-{{ o.category }}" href="{{ safe_src }}" target="_blank" rel="noopener">{{ o.source_label }} ↗</a>
+  {% else %}
+    <span class="badge-src src-{{ o.category }}">{{ o.source_label }}</span>
+  {% endif %}
+{% endif %}
+{% endmacro %}
+
+{% macro email_card(item, active_tab) %}
+{% set o = item.origin %}
+<article class="card item{% if o.state in ('send_failed', 'send_unknown', 'missing_email') %} warn{% endif %} st-{{ item.status }}" id="email-{{ item.id }}" data-source="{{ o.source_label }}">
+  <div class="item-title">
+    <input type="checkbox" form="approve-all-form" name="items" value="email:{{ item.id }}" aria-label="Select email {{ item.id }}">
+    <b>{{ item.subject or '(no subject)' }}</b><span class="co">· {{ item.company }}</span>
+    <span class="spacer"></span>
+    <span class="type-badge type-{{ o.category }}">{{ type_labels.get(o.category, o.category) }}</span>
+    {{ source_badge(o) }}
+    <span class="badge {{ state_cls(o.state) }} st-{{ o.state }}">{{ o.state_label }}</span>
+    <span class="score">critic {{ item.score if item.score is not none else '–' }}/10</span>
+  </div>
+  <div class="meta">
+    <span>To: {{ item.recipient or 'no recipient' }}</span>
+    {% if item.links.get('company') %}<a href="{{ item.links['company'] }}">Company detail</a>{% endif %}
+    {% set safe_site_url = item.links.get('website')|safe_url %}{% if safe_site_url %}<a href="{{ safe_site_url }}" target="_blank" rel="noopener">Website ↗</a>{% endif %}
+  </div>
+  {% if item.send_error %}<p class="sev-high small" style="margin:4px 0 8px">{{ item.send_error }}</p>{% endif %}
+  {% if item.reasons %}<ul class="reasons flags">{% for r in item.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+  {{ job_actions(item.company, None, job_id=item.job_id, compact=True) }}
+  {{ origin_block(o) }}
+  <form id="ap-email-{{ item.id }}" method="post" action="{{ url_for('queue_approve', item_type='email', item_id=item.id) }}"
+        hx-post="{{ url_for('queue_approve', item_type='email', item_id=item.id) }}" hx-target="#queue-items" hx-swap="outerHTML">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="tab" value="{{ active_tab }}" class="tab-field">
+    <input type="hidden" name="original_text" value="{{ item.text }}">
+  </form>
+  <div class="actions">
+    {% if o.state == 'missing_email' %}
+      <input type="email" name="recipient" form="ap-email-{{ item.id }}" class="rcpt-input" placeholder="hiring@company.com" aria-label="Recipient email for {{ item.company }}">
+      <button class="primary" form="ap-email-{{ item.id }}">Add email &amp; approve</button>
+    {% else %}
+      <button class="primary" form="ap-email-{{ item.id }}">Approve</button>
+    {% endif %}
+    <details class="edit">
+      <summary class="btn"><span class="when-closed">Edit</span><span class="when-open">Close editor</span></summary>
+      <div class="editor">
+        <label for="ed-email-{{ item.id }}">Email body (edits are saved when you press Approve)</label>
+        <textarea id="ed-email-{{ item.id }}" name="edited_text" form="ap-email-{{ item.id }}">{{ item.text }}</textarea>
+      </div>
+    </details>
+    <form method="post" action="{{ url_for('queue_reject', item_type='email', item_id=item.id) }}"
+          hx-post="{{ url_for('queue_reject', item_type='email', item_id=item.id) }}" hx-target="#queue-items" hx-swap="outerHTML">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="tab" value="{{ active_tab }}" class="tab-field">
+      <button class="danger">Reject</button>
+    </form>
+  </div>
+</article>
+{% endmacro %}
+
+<div id="queue-items">
+{% if notice %}<div class="flash{% if notice_error %} error{% endif %}" role="status">{{ notice }}</div>{% endif %}
+<div class="tabs" role="tablist">
+  <button type="button" id="tab-btn-jobs" data-tab="jobs" class="tab{% if active_tab == 'jobs' %} active{% endif %}" onclick="showTab('jobs')">Job applications <span class="count">{{ q.jobs|length }}</span></button>
+  <button type="button" id="tab-btn-job_emails" data-tab="job_emails" class="tab{% if active_tab == 'job_emails' %} active{% endif %}" onclick="showTab('job_emails')">Job emails <span class="count">{{ q.job_emails|length }}</span></button>
+  <button type="button" id="tab-btn-pitches" data-tab="pitches" class="tab{% if active_tab == 'pitches' %} active{% endif %}" onclick="showTab('pitches')">Startup pitches <span class="count">{{ q.pitches|length }}</span></button>
+  <button type="button" id="tab-btn-followups" data-tab="followups" class="tab{% if active_tab == 'followups' %} active{% endif %}" onclick="showTab('followups')">Follow-ups <span class="count">{{ q.followups|length }}</span></button>
+  <button type="button" id="tab-btn-approved" data-tab="approved" class="tab{% if active_tab == 'approved' %} active{% endif %}" onclick="showTab('approved')">Approved – ready to send <span class="count">{{ q.approved_emails|length }}</span></button>
+  <span class="spacer"></span>
+  <form id="approve-all-form" method="post" action="{{ url_for('queue_approve_all') }}" class="inline{% if active_tab == 'approved' %} hidden{% endif %}"
+        hx-post="{{ url_for('queue_approve_all') }}" hx-target="#queue-items" hx-swap="outerHTML">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="tab" value="{{ active_tab }}" class="tab-field">
+    <button class="primary">Approve selected</button>
+  </form>
+</div>
+
+<div id="panel-jobs" data-panel class="{{ '' if active_tab == 'jobs' else 'hidden' }}">
+  <p class="tab-desc small muted">Job postings matched to your profile. Approving queues them for the executor.</p>
+  {{ source_chips(q.jobs) }}
+  {% if q.jobs %}<label class="small" style="display:block;margin:0 0 10px 4px"><input type="checkbox" onclick="selectAll(this)"> select all jobs</label>{% endif %}
+  {% for item in q.jobs %}
+  {% set sc = item.score %}{% set o = item.origin %}
+  <article class="card item{% if item.possible_duplicate %} warn{% endif %}" id="job-{{ item.id }}" data-source="{{ o.source_label }}">
+    <div class="item-title">
+      <input type="checkbox" form="approve-all-form" name="items" value="job:{{ item.id }}" aria-label="Select job {{ item.id }}">
+      <b>{{ item.title }}</b><span class="co">· {{ item.company }}</span>
+      {% if item.location %}<span class="muted">· {{ item.location }}</span>{% endif %}
+      <span class="spacer"></span>
+      <span class="type-badge type-job_apply">Job application</span>
+      {{ source_badge(o, item.url) }}
+      <span class="badge {{ state_cls(o.state) }} st-{{ o.state }}">{{ o.state_label }}{% if item.possible_duplicate and item.duplicate_of %} (#{{ item.duplicate_of }}){% endif %}</span>
+      <span class="score{% if sc is not none and sc >= 8 %} hi{% elif sc is not none and sc < 7 %} lo{% endif %}">{{ sc if sc is not none else '–' }}/10</span>
+    </div>
+    <div class="meta">
+      {% if item.salary %}<span>{{ item.salary }}</span>{% endif %}
+      {% if item.ats %}<span>{{ item.ats|human_code }}</span>{% elif item.apply_type %}<span>{{ item.apply_type|human_code }}</span>{% endif %}
+      {% set safe_job_url = item.url|safe_url %}{% if safe_job_url %}<a href="{{ safe_job_url }}" target="_blank" rel="noopener">Job posting ↗</a>{% endif %}
+      {% if item.links.get('cv_pdf') %}<a href="{{ item.links['cv_pdf'] }}" target="_blank" rel="noopener">CV (PDF)</a>{% endif %}
+      {% if item.links.get('cv_docx') %}<a href="{{ item.links['cv_docx'] }}" target="_blank" rel="noopener">CV (DOCX)</a>{% endif %}
+    </div>
+    {{ job_actions(item.company, item.url, job_id=item.id) }}
+    {% if item.reasons %}<ul class="reasons">{% for r in item.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+    {{ origin_block(o) }}
+    <form id="ap-job-{{ item.id }}" method="post" action="{{ url_for('queue_approve', item_type='job', item_id=item.id) }}"
+          hx-post="{{ url_for('queue_approve', item_type='job', item_id=item.id) }}" hx-target="#queue-items" hx-swap="outerHTML">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="tab" value="{{ active_tab }}" class="tab-field">
+      <input type="hidden" name="original_text" value="{{ item.text }}">
+    </form>
+    <div class="actions">
+      <button class="primary" form="ap-job-{{ item.id }}">Approve</button>
+      <details class="edit">
+        <summary class="btn"><span class="when-closed">Edit</span><span class="when-open">Close editor</span></summary>
+        <div class="editor">
+          <label for="ed-job-{{ item.id }}">Cover letter (edits are saved when you press Approve)</label>
+          <textarea id="ed-job-{{ item.id }}" name="edited_text" form="ap-job-{{ item.id }}">{{ item.text }}</textarea>
+        </div>
+      </details>
+      <form method="post" action="{{ url_for('queue_reject', item_type='job', item_id=item.id) }}"
+            hx-post="{{ url_for('queue_reject', item_type='job', item_id=item.id) }}" hx-target="#queue-items" hx-swap="outerHTML">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}" class="tab-field">
+        <button class="danger">Reject</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty"><span class="big">📭</span>No jobs awaiting approval. New matches arrive after the nightly run.</div>
+  {% endfor %}
+</div>
+
+{% set email_tabs = [
+  ('job_emails', q.job_emails, 'Application emails for specific job posts or hiring contacts. Approving moves them to Approved – ready to send.', 'No job emails awaiting approval.'),
+  ('pitches', q.pitches, 'Cold emails to startups with no job opening', 'No startup pitches awaiting approval.'),
+  ('followups', q.followups, 'Follow-up emails for startups you already contacted with no reply yet.', 'No follow-ups awaiting approval.'),
+] %}
+{% for tab_key, items, desc, empty_msg in email_tabs %}
+<div id="panel-{{ tab_key }}" data-panel class="{{ '' if active_tab == tab_key else 'hidden' }}">
+  <p class="tab-desc small muted">{{ desc }}</p>
+  {{ source_chips(items) }}
+  {% if items %}<label class="small" style="display:block;margin:0 0 10px 4px"><input type="checkbox" onclick="selectAll(this)"> select all</label>{% endif %}
+  {% for item in items %}
+    {{ email_card(item, active_tab) }}
+  {% else %}
+    <div class="empty"><span class="big">✉</span>{{ empty_msg }}</div>
+  {% endfor %}
+</div>
+{% endfor %}
+
+<div id="panel-approved" data-panel class="{{ '' if active_tab == 'approved' else 'hidden' }}">
+  <p class="tab-desc small muted">Emails you approved. Nothing is emailed until you press Send here.</p>
+  {% if ready and ready.count > 0 %}
+  <h3 class="sub-h">Approved job applications <span class="muted small">— waiting for the executor (<a href="#executor">controls ↑</a>)</span></h3>
+  {% for j in ready.jobs %}
+  <article class="card item flat" id="approved-job-{{ j.id }}">
+    <div class="item-title">
+      <b>{{ j.title }}</b><span class="co">· {{ j.company }}</span>
+      <span class="spacer"></span>
+      <span class="type-badge type-job_apply">Job application</span>
+      <span class="chip">{{ j.engine }}</span>
+    </div>
+    {{ job_actions(j.company, j.url, job_id=j.id, compact=True) }}
+    <div class="actions">
+      {% set safe_j = j.url|safe_url %}{% if safe_j %}<a href="{{ safe_j }}" target="_blank" rel="noopener">Job posting ↗</a>{% endif %}
+      <form method="post" action="{{ url_for('queue_job_unapprove', jid=j.id) }}" class="inline"
+            hx-post="{{ url_for('queue_job_unapprove', jid=j.id) }}" hx-target="#queue-items" hx-swap="outerHTML">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="tab" value="approved" class="tab-field">
+        <button class="ghost">Back to queue</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+  <h3 class="sub-h">Approved emails <span class="muted small">— nothing is emailed until you press Send now</span></h3>
+  {% endif %}
+  {{ source_chips(q.approved_emails) }}
+  {% set cat_labels = {'job_email': 'Job email', 'pitch': 'Startup pitch', 'followup': 'Follow-up'} %}
+  {% for item in q.approved_emails %}
+  {% set o = item.origin %}
+  <article class="card item ok" id="approved-email-{{ item.id }}" data-source="{{ o.source_label }}">
+    <div class="item-title">
+      <b>{{ item.subject or '(no subject)' }}</b><span class="co">· {{ item.company }}</span>
+      <span class="spacer"></span>
+      <span class="type-badge type-{{ item.category }}">{{ type_labels.get(item.category, item.category) }}</span>
+      {{ source_badge(o) }}
+    </div>
+    <div class="meta">
+      <span>To: <b>{{ item.recipient }}</b></span>
+      {% if item.links.get('company') %}<a href="{{ item.links['company'] }}">Company detail</a>{% endif %}
+      {% set safe_site_url = item.links.get('website')|safe_url %}{% if safe_site_url %}<a href="{{ safe_site_url }}" target="_blank" rel="noopener">Website ↗</a>{% endif %}
+    </div>
+    <details class="email-preview"{% if (item.body or '')|length < 1500 %} open{% endif %}>
+      <summary>Email text — check before sending</summary>
+      <div class="small"><b>Subject:</b> {{ item.subject or '(no subject)' }}</div>
+      <pre class="email-body">{{ item.body }}</pre>
+    </details>
+    <div class="actions">
+      <form method="post" action="{{ url_for('queue_email_send', did=item.id) }}" class="inline"
+            hx-post="{{ url_for('queue_email_send', did=item.id) }}" hx-target="#queue-items" hx-swap="outerHTML">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="tab" value="approved" class="tab-field">
+        <label class="small"><input type="checkbox" name="attach_cv" value="1"{% if item.attach_cv %} checked{% endif %}> Attach CV</label>
+        <button class="send" onclick='return confirm({{ ("Send this email to " ~ item.recipient ~ "?")|tojson }})'>Send now</button>
+      </form>
+      <form method="post" action="{{ url_for('queue_email_unapprove', did=item.id) }}" class="inline"
+            hx-post="{{ url_for('queue_email_unapprove', did=item.id) }}" hx-target="#queue-items" hx-swap="outerHTML">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="tab" value="approved" class="tab-field">
+        <button class="ghost">Back to draft</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty"><span class="big">✉</span>No approved emails waiting to be sent.</div>
+  {% endfor %}
+</div>
+</div>
+
+<style>
+.type-badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;margin-right:4px;white-space:nowrap}
+.type-job_apply{color:#93c5fd}.type-job_email{color:#86efac}.type-pitch{color:#fcd34d}.type-followup{color:#c4b5fd}
+.email-preview{margin:6px 0 10px}.email-preview summary{cursor:pointer;font-size:12px;color:var(--accent-hi)}
+.email-body{white-space:pre-wrap;word-break:break-word;font:13px/1.5 inherit;background:rgba(255,255,255,.03);padding:10px;border-radius:8px;margin:6px 0 0;max-height:360px;overflow:auto}
+.sub-h{font-size:14px;margin:14px 0 8px}
+</style>

@@ -1,0 +1,55 @@
+From: LinkedIn Job Alerts <jobalerts-noreply@linkedin.com>
+To: candidate@example.com
+Subject: "machine learning engineer": Acme AI - Machine Learning Engineer and 9 more jobs
+Date: Sat, 28 Nov 2026 06:30:00 +0000
+Message-ID: <alert-1@linkedin.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="BOUNDARY123"
+
+--BOUNDARY123
+Content-Type: text/plain; charset="utf-8"
+
+Your job alert for machine learning engineer
+Acme AI - Machine Learning Engineer - Dubai, United Arab Emirates
+View job: https://www.linkedin.com/comm/jobs/view/4012345678/?trackingId=REDACTED&refId=REDACTED
+
+--BOUNDARY123
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<table role="presentation">
+<tr><td><h2>Your job alert for machine learning engineer</h2></td></tr>
+<tr><td>
+  <table class="job-card"><tr>
+   <td><a href="https://www.linkedin.com/comm/jobs/view/4012345678/?trackingId=REDACTED&amp;refId=REDACTED&amp;trk=REDACTED"><img src="https://media.licdn.com/logo.png" alt=""></a></td>
+   <td>
+    <a href="https://www.linkedin.com/comm/jobs/view/4012345678/?trackingId=REDACTED&amp;refId=REDACTED&amp;trk=REDACTED">Machine Learning Engineer Acme AI · Dubai, United Arab Emirates (Hybrid) 2 connections Easy Apply</a>
+    <a class="font-bold" href="https://www.linkedin.com/comm/jobs/view/4012345678/?trackingId=REDACTED&amp;refId=REDACTED&amp;trk=REDACTED">Machine Learning Engineer</a>
+    <p>Acme AI · Dubai, United Arab Emirates (Hybrid)</p>
+   </td></tr></table>
+</td></tr>
+<tr><td>
+  <table class="job-card"><tr>
+   <td><a href="https://www.linkedin.com/comm/jobs/view/4023456789/?trackingId=REDACTED&amp;refId=REDACTED&amp;trk=REDACTED"><img src="https://media.licdn.com/logo.png" alt=""></a></td>
+   <td>
+    <a href="https://www.linkedin.com/comm/jobs/view/4023456789/?trackingId=REDACTED&amp;refId=REDACTED&amp;trk=REDACTED">Senior Data Scientist Globex Corporation · Riyadh, Saudi Arabia (Remote) Actively recruiting</a>
+    <a class="font-bold" href="https://www.linkedin.com/comm/jobs/view/4023456789/?trackingId=REDACTED&amp;refId=REDACTED&amp;trk=REDACTED">Senior Data Scientist</a>
+    <p>Globex Corporation · Riyadh, Saudi Arabia (Remote)</p>
+   </td></tr></table>
+</td></tr>
+<tr><td>
+  <table class="job-card"><tr>
+   <td><a href="https://www.linkedin.com/comm/jobs/view/4034567890/?trackingId=REDACTED&amp;refId=REDACTED&amp;trk=REDACTED"><img src="https://media.licdn.com/logo.png" alt=""></a></td>
+   <td>
+    <a href="https://www.linkedin.com/comm/jobs/view/4034567890/?trackingId=REDACTED&amp;refId=REDACTED&amp;trk=REDACTED">Computer Vision Engineer Initech · Lahore, Pakistan </a>
+    <a class="font-bold" href="https://www.linkedin.com/comm/jobs/view/4034567890/?trackingId=REDACTED&amp;refId=REDACTED&amp;trk=REDACTED">Computer Vision Engineer</a>
+    <p>Initech · Lahore, Pakistan</p>
+   </td></tr></table>
+</td></tr>
+<tr><td><a href="https://www.linkedin.com/comm/jobs?keywords=ml&amp;trk=REDACTED">See all jobs</a><a href="https://www.linkedin.com/comm/jobs/view/4034567890/?trackingId=REDACTED">View job</a></td></tr>
+<tr><td><a href="https://www.linkedin.com/comm/psettings/email">Unsubscribe</a></td></tr>
+</table>
+</body></html>
+
+--BOUNDARY123--

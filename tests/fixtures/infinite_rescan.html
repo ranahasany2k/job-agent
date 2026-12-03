@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Infinite Rescan Fixture</title></head>
+<body>
+  <div id="modal" class="jobs-easy-apply-content" role="dialog">
+    <div id="fields">
+      <div class="field">
+        <label for="f0">Phone</label>
+        <input id="f0" name="f0" type="text">
+      </div>
+    </div>
+    <button type="button" id="submit-btn">Submit application</button>
+  </div>
+  <div id="confirmation" style="display:none">Application submitted</div>
+  <script>
+    let count = 0;
+    function attach(el) {
+      el.addEventListener("input", () => {
+        count += 1;
+        const wrap = document.createElement("div");
+        wrap.className = "field";
+        wrap.innerHTML = `<label for="f${count}">Phone</label><input id="f${count}" name="f${count}" type="text">`;
+        document.getElementById("fields").appendChild(wrap);
+        attach(wrap.querySelector("input"));
+      }, { once: true });
+    }
+    attach(document.getElementById("f0"));
+  </script>
+</body>
+</html>

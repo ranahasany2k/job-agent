@@ -1,0 +1,48 @@
+{
+  "version": "https://jsonfeed.org/version/1",
+  "title": "Jobs - Acme Nordic",
+  "home_page_url": "https://acme.teamtailor.com",
+  "items": [
+    {
+      "id": "1234567",
+      "url": "https://acme.teamtailor.com/jobs/1234567-founding-ml-engineer",
+      "title": "Founding ML Engineer",
+      "content_html": "<p>Build multimodal retrieval systems.</p>",
+      "summary": "Build multimodal retrieval systems.",
+      "date_published": "2026-11-15T10:00:00.000Z",
+      "tags": ["Engineering", "Remote"],
+      "_jobposting": {
+        "hiringOrganization": {
+          "name": "Acme Nordic"
+        },
+        "jobLocationType": "TELECOMMUTE",
+        "jobLocation": {
+          "address": {
+            "addressLocality": "Stockholm",
+            "addressCountry": "SE"
+          }
+        }
+      }
+    },
+    {
+      "id": "7654321",
+      "url": "https://acme.teamtailor.com/jobs/7654321-data-scientist",
+      "title": "Data Scientist",
+      "content_html": "<p>Analyze product telemetry.</p>",
+      "summary": "Analyze product telemetry.",
+      "date_published": "2026-11-19T08:30:00.000Z",
+      "tags": ["Data"],
+      "_jobposting": {
+        "hiringOrganization": {
+          "name": "Acme Nordic"
+        },
+        "jobLocation": {
+          "address": {
+            "addressLocality": "Lahore",
+            "addressCountry": "Pakistan"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{% set s = strip_stats() %}
+<section id="stats-strip" class="strip" aria-label="Today" hx-get="/partials/stats" hx-trigger="every 30s" hx-swap="outerHTML">
+  <div class="stat">
+    <div class="k" title="Attempts count toward the daily cap, including ones whose submit state is unknown. Confirmed = the site confirmed the submission.">Apply attempts today</div>
+    <div class="v">{{ s.applied }}<small>/{{ s.applied_cap }}</small></div>
+    <div class="d">confirmed submitted: {{ s.confirmed }} &middot; LinkedIn {{ s.li_today }}/{{ s.li_cap }} &middot; other {{ s.other_today }}/{{ s.other_cap }}</div>
+    <div class="meter{% if s.applied >= s.applied_cap %} full{% endif %}"><span style="width:{{ [100, (100 * s.applied / s.applied_cap)|round|int]|min if s.applied_cap else 0 }}%"></span></div>
+  </div>
+  <div class="stat">
+    <div class="k">Emails sent</div>
+    <div class="v">{{ s.emails }}<small>/{{ s.email_cap }}</small></div>
+    <div class="d">daily cap {{ s.email_cap }}</div>
+    <div class="meter{% if s.emails >= s.email_cap %} full{% endif %}"><span style="width:{{ [100, (100 * s.emails / s.email_cap)|round|int]|min if s.email_cap else 0 }}%"></span></div>
+  </div>
+  <div class="stat{% if s.replies %} ok{% endif %}">
+    <div class="k">Replies</div>
+    <div class="v">{{ s.replies }}</div>
+    <div class="d">last 7 days</div>
+  </div>
+  <a class="stat{% if s.needs_you %} warn{% endif %}" href="/needs_you" style="color:inherit;text-decoration:none">
+    <div class="k">Needs you</div>
+    <div class="v">{{ s.needs_you }}</div>
+    <div class="d">{{ 'waiting for your answer' if s.needs_you else 'all clear' }}</div>
+  </a>
+</section>

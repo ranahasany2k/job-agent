@@ -1,0 +1,34 @@
+{% set st = exec_state %}
+<section id="executor" class="card exec" aria-label="Executor"{% if st.running %} hx-get="/partials/executor" hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
+  {% if st.running and st.paused %}<span class="pulse paused"></span><b>Executor</b><span class="badge warn">paused</span>
+  {% elif st.running %}<span class="pulse on"></span><b>Executor</b><span class="badge ok">running</span>
+  {% else %}<span class="pulse"></span><b>Executor</b><span class="badge idle">stopped</span>{% endif %}
+  {% if st.dry_run %}<span class="badge info">dry-run</span>{% endif %}
+  {% set n_ready = ready.count if ready else 0 %}
+  <span class="small" id="exec-ready">{{ n_ready }} approved job{{ '' if n_ready == 1 else 's' }} ready{% if ready and ready.by_engine %}:
+    {% for k, v in ready.by_engine.items() %}<span class="chip">{{ k }} {{ v }}</span>{% endfor %}{% endif %}</span>
+  {% if st.last_summary %}
+    <span class="small muted">last run:
+    {% if st.last_summary is mapping %}{% for k, v in st.last_summary.items() %}<span class="chip">{{ k }} {{ v }}</span>{% endfor %}{% else %}{{ st.last_summary }}{% endif %}
+    </span>
+  {% endif %}
+  {% if st.last_error %}<span class="sev-high small">{{ st.last_error }}</span>{% endif %}
+  <span class="spacer"></span>
+  <form method="post" action="{{ url_for('executor_start') }}" class="inline"
+        hx-post="{{ url_for('executor_start') }}" hx-target="#executor" hx-swap="outerHTML">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="small" title="Dry-run fills every form but stops before Submit"><input type="checkbox" name="dry_run" value="1"{% if st.dry_run or not st.running %} checked{% endif %}> dry-run (no submit)</label>
+    <button class="primary"{% if (st.running and not st.paused) or (not st.running and n_ready == 0) %} disabled{% endif %}
+            onclick='return this.form.dry_run.checked || confirm({{ ("Submit " ~ n_ready ~ " REAL application" ~ ("" if n_ready == 1 else "s") ~ " now? (dry-run is off)")|tojson }})'>{{ 'Resume' if st.running and st.paused else 'Start' }}</button>
+  </form>
+  <form method="post" action="{{ url_for('executor_pause') }}" class="inline"
+        hx-post="{{ url_for('executor_pause') }}" hx-target="#executor" hx-swap="outerHTML">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="ghost"{% if not st.running or st.paused %} disabled{% endif %}>Pause</button>
+  </form>
+  <form method="post" action="{{ url_for('executor_stop') }}" class="inline"
+        hx-post="{{ url_for('executor_stop') }}" hx-target="#executor" hx-swap="outerHTML">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="danger"{% if not st.running %} disabled{% endif %}>Stop</button>
+  </form>
+</section>

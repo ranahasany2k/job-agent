@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }} · Job Hunter{% endblock %}
+{% block body %}
+{% set summary = jload(r.site_summary, {}) if r else {} %}
+{% set issues = jload(r.site_issues, []) if r else [] %}
+{% set analysis = jload(r.analysis, {}) if r else {} %}
+<div class="small" style="margin:0 0 10px"><a href="{{ url_for('index') }}">← Outreach</a></div>
+<div class="card item">
+  <div class="row"><h2 style="margin:0">{{ c.name }}</h2><span class="chip st-{{ c.status }}">{{ c.status }}</span>
+    <span class="muted">fit {{ c.fit_score }}</span>{% if c.batch %}<span class="chip">{{ c.batch }}</span>{% endif %}</div>
+  <p style="margin:6px 0">{{ c.one_liner or '' }}</p>
+  <div class="small muted">{% set safe_cweb = c.website|safe_url %}{% if safe_cweb %}<a href="{{ safe_cweb }}" target="_blank" rel="noopener">{{ c.website }}</a> · {% endif %}
+    found via {% for s in jload(c.sources, []) %}{% set safe_surl = s.url|safe_url %}{% if safe_surl %}<a href="{{ safe_surl }}" target="_blank" rel="noopener">{{ s.source }}</a> {% else %}{{ s.source }} {% endif %}{% endfor %}
+    · first seen {{ c.first_seen[:10] }}{% if c.status_note %} · {{ c.status_note }}{% endif %}</div>
+  <div class="row" style="margin-top:8px">
+    {% if not c.website %}
+    <form method="post" action="{{ url_for('company_update', cid=c.id) }}" class="row"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="website"><input type="text" name="website" placeholder="https://company.com" required><button>Set website</button></form>
+    {% endif %}
+    <form method="post" action="{{ url_for('company_update', cid=c.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="requeue"><button>Re-research next run</button></form>
+    <form method="post" action="{{ url_for('company_update', cid=c.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="do_not_contact"><button class="danger">Do not contact</button></form>
+  </div>
+</div>
+
+<div class="grid2">
+<div>
+  <div class="card"><h3 style="margin-top:0">Website issues (verified)</h3>
+    {% if r and r.error %}<p class="sev-high small">Research error: {{ r.error }}</p>{% endif %}
+    {% for i in issues %}<div><span class="sev-{{ i.severity }}">[{{ i.severity }}]</span> {{ i.title }}<div class="small muted">evidence: {{ i.evidence }}</div></div>
+    {% else %}<p class="muted">{{ 'No issues found.' if r else 'Not researched yet.' }}</p>{% endfor %}
+    {% if summary %}<p class="small muted">Title: {{ summary.title }} · {{ summary.response_seconds }}s · {{ summary.html_kb }} KB ·
+      pages: {% for k, v in (summary.pages_found or {}).items() %}{% set safe_pv = v|safe_url %}{% if safe_pv %}<a href="{{ safe_pv }}" target="_blank" rel="noopener">{{ k }}</a> {% endif %}{% endfor %}</p>{% endif %}
+    {% if r %}<p class="small">Public emails: {{ jload(r.emails, [])|join(', ') or 'none found' }}</p>{% endif %}
+  </div>
+
+  <div class="card"><h3 style="margin-top:0">LinkedIn outreach</h3>
+    <p class="small muted">Nothing is automated on LinkedIn (its terms forbid bots). Open a search, find the founder / hiring manager, send a connection request with this note.</p>
+    <div class="row">{% for label, href in li_links.items() %}{% set safe_href = href|safe_url %}{% if safe_href %}<a class="chip" href="{{ safe_href }}" target="_blank" rel="noopener">{{ label }} ↗</a>{% endif %}{% endfor %}</div>
+    <p class="small muted" style="margin:10px 0 2px">Connection note ({{ li_note|length }}/300 chars)</p>
+    <textarea id="linote" style="min-height:90px">{{ li_note }}</textarea>
+    <div class="row" style="margin-top:6px"><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('linote').value);this.textContent='Copied ✓'">Copy note</button>
+    {% if drafts %}<button type="button" onclick="navigator.clipboard.writeText(document.getElementById('dbody{{ drafts[0].id }}').value);this.textContent='Copied ✓'">Copy email body as LinkedIn message</button>{% endif %}</div>
+    {% if job %}<p class="small" style="margin-top:8px">From job post #{{ job.id }}: <b>{{ job.job_title }}</b>{% set safe_jurl = job.url|safe_url %}{% if safe_jurl %} · <a href="{{ safe_jurl }}" target="_blank" rel="noopener">open job ↗</a>{% endif %}</p>{% endif %}
+  </div>
+
+  <div class="card"><h3 style="margin-top:0">Analyst</h3>
+    {% if analysis %}
+      {% if analysis.error %}<p class="sev-high small">LLM unavailable: {{ analysis.error }} (heuristic draft used)</p>{% endif %}
+      <p><b>Product:</b> {{ analysis.product_summary }}</p>
+      <p><b>Customers:</b> {{ analysis.target_customers }}</p>
+      <p><b>Stage:</b> {{ analysis.stage_signals }}</p>
+      <p><b>Best angle:</b> {{ analysis.best_angle }}</p>
+      <p><b>Fit:</b> {{ analysis.fit_score }} — {{ analysis.fit_reason }}</p>
+      {% if analysis.likely_needs %}<b>Likely needs</b><ul>{% for n in analysis.likely_needs %}<li>{{ n.need }} <span class="small muted">({{ n.confidence }}) — {{ n.evidence }}</span></li>{% endfor %}</ul>{% endif %}
+      {% if analysis.skip %}<p class="sev-medium">Skipped: {{ analysis.skip_reason }}</p>{% endif %}
+    {% else %}<p class="muted">No analysis yet.</p>{% endif %}
+  </div>
+
+  <div class="card"><h3 style="margin-top:0">Debate: pitcher vs. skeptical founder</h3>
+    {% for t in turns if t.speaker != 'analyst' %}{% set x = jload(t.content, {}) %}
+      <div class="turn {{ t.speaker }}"><b>Round {{ t.round }} · {{ 'Pitcher' if t.speaker=='pitcher' else 'Critic (founder)' }}</b>
+      {% if t.speaker == 'critic' %}
+        <div>Score <b>{{ x.score }}/10</b> · would reply: {{ x.would_reply }}</div>
+        {% if x.problems %}<div class="small">Problems:<ul>{% for p in x.problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+        {% if x.unsupported_claims %}<div class="small sev-medium">Unsupported: {{ x.unsupported_claims|join('; ') }}</div>{% endif %}
+        {% if x.must_fix %}<div class="small">Must fix:<ul>{% for p in x.must_fix %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+      {% else %}
+        <div class="small muted">Angle: {{ x.angle }}</div><div><b>{{ x.subject }}</b></div><pre class="small">{{ x.body }}</pre>
+        {% if x.changes_made %}<div class="small">Changes: {{ x.changes_made|join('; ') }}</div>{% endif %}
+      {% endif %}</div>
+    {% else %}<p class="muted">No debate turns.</p>{% endfor %}
+  </div>
+</div>
+
+<div>
+  {% for d in drafts %}{% set flags = jload(d.grounding_flags, []) %}
+  <div class="card"><div class="row"><h3 style="margin:0">Email draft #{{ d.id }}</h3><span class="chip st-{{ 'approved' if d.status=='approved' else d.status }}">{{ d.status }}</span>
+    <span class="muted small">critic {{ d.critic_score if d.critic_score is not none else '–' }}/10 · {{ d.llm_backend }}</span></div>
+    {% if flags %}<ul class="flags small">{% for f in flags %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+    {% if d.send_error %}<p class="sev-high small">Last send error: {{ d.send_error }}</p>{% endif %}
+    {% if d.sent_at %}<p class="small" style="color:var(--ok)">Sent {{ d.sent_at }} to {{ d.recipient }}</p>{% endif %}
+    <form method="post" action="{{ url_for('draft_save', did=d.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <p><label class="small muted">To</label><br><input type="email" name="recipient" value="{{ d.recipient or '' }}" style="width:100%" placeholder="founder@company.com (only use a publicly listed address)" {% if d.status in ('sent','sending') %}readonly{% endif %}></p>
+      <p><label class="small muted">Subject</label><br><input type="text" name="subject" value="{{ d.subject or '' }}" style="width:100%" {% if d.status in ('sent','sending') %}readonly{% endif %}></p>
+      <textarea name="body" id="dbody{{ d.id }}" {% if d.status in ('sent','sending') %}readonly{% endif %}>{{ d.body }}</textarea>
+      {% if d.status not in ('sent','sending') %}<div class="row" style="margin-top:8px"><button>Save edits</button></div>{% endif %}
+    </form>
+    {% if d.status in ('draft','send_failed') %}
+    <div class="row" style="margin-top:8px">
+      <form method="post" action="{{ url_for('draft_action', did=d.id, action='approve') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">Approve</button></form>
+      <form method="post" action="{{ url_for('draft_action', did=d.id, action='reject') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Reject</button></form>
+    </div>
+    {% elif d.status == 'approved' %}
+    <div class="card flat item ok" style="margin-top:10px">
+      <b>Send this email</b> <span class="small muted">({{ sent_today }}/{{ cap }} sent today{% if not smtp_ready %} · SMTP not configured in .env{% endif %})</span>
+      <form method="post" action="{{ url_for('draft_action', did=d.id, action='send') }}" class="row" style="margin-top:6px">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label class="small"><input type="checkbox" name="attach_cv" value="1" checked> attach CV</label>
+        <input type="text" name="confirm" placeholder="type SEND" autocomplete="off" style="width:110px">
+        <button class="send" {% if not smtp_ready %}disabled{% endif %}>Send to {{ d.recipient }}</button>
+      </form>
+      <form method="post" action="{{ url_for('draft_action', did=d.id, action='unapprove') }}" style="margin-top:6px"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="small">Un-approve</button></form>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}<div class="card muted">No draft yet.</div>{% endfor %}
+</div>
+</div>
+{% endblock %}

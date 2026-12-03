@@ -1,0 +1,151 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/togetherai/jobs/5180155007",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_optional",
+   "internal_job_id": 4652948007,
+   "location": {
+    "name": "Bangalore, India"
+   },
+   "metadata": null,
+   "id": 5180155007,
+   "updated_at": "2026-11-17T08:38:47-05:00",
+   "requisition_id": "273",
+   "title": "AI Infrastructure System Engineer",
+   "company_name": "Together AI",
+   "first_published": "2026-07-13T12:32:15-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;h3&gt;About the Role&lt;/h3&gt;\n&lt;p&gt;At Together AI, you’ll build and operate one of the world’s largest GPU fleets used for frontier model training and inference. This isn’t a traditional infrastructure role—we’re looking for engineers who love building systems, automating everything, and solving problems at massive scale.&lt;/p&gt;\n&lt;p&gt;If you enjoy writing software more than clicking dashboards, obsess over eliminating manual work, and want to build infrastructure that manages tens of thousands of GPUs autonomously, we’d love to talk.&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;Responsibilities &lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Design and build &lt;strong&gt;fleet automati",
+   "departments": [
+    {
+     "id": 4033058007,
+     "name": "Engineering",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 4029318007,
+     "name": "Remote",
+     "location": "Remote",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": "<p>We use Greenhouse’s AI-powered Talent Matching tool to compare your application against our job requirements.</p>",
+   "include_ai_disclaimer": false,
+   "ai_opt_out_request_url": "http://app7.greenhouse.io/ai_opt_out_request/job_post/5180155007/ai_opt_out"
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/togetherai/jobs/5138540007",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_optional",
+   "internal_job_id": 4125519007,
+   "location": {
+    "name": "San Francisco"
+   },
+   "metadata": null,
+   "id": 5138540007,
+   "updated_at": "2026-11-02T18:43:05-05:00",
+   "requisition_id": "R&D-ENG-229",
+   "title": "AI Infrastructure Systems Engineer",
+   "company_name": "Together AI",
+   "first_published": "2026-05-14T23:04:22-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;h3&gt;&lt;strong&gt;About the Role&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;At Together AI, you’ll build and operate one of the world’s largest GPU fleets used for frontier model training and inference. This isn’t a traditional infrastructure role—we’re looking for engineers who love building systems, automating everything, and solving problems at massive scale.&lt;/p&gt;\n&lt;p&gt;If you enjoy writing software more than clicking dashboards, obsess over eliminating manual work, and want to build infrastructure that manages tens of thousands of GPUs autonomously, we’d love to talk.&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;Responsibilities&lt;/strong&gt;&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Design and build ",
+   "departments": [
+    {
+     "id": 4033058007,
+     "name": "Engineering",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 4029317007,
+     "name": "San Francisco",
+     "location": "San Francisco, California, United States",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": "<p>We use Greenhouse’s AI-powered Talent Matching tool to compare your application against our job requirements.</p>",
+   "include_ai_disclaimer": false,
+   "ai_opt_out_request_url": "http://app7.greenhouse.io/ai_opt_out_request/job_post/5138540007/ai_opt_out"
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/togetherai/jobs/4555544007",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_optional",
+   "internal_job_id": 4338587007,
+   "location": {
+    "name": "Amsterdam "
+   },
+   "metadata": null,
+   "id": 4555544007,
+   "updated_at": "2026-11-06T16:05:22-05:00",
+   "requisition_id": "73",
+   "title": "AI Infrastructure Systems Engineer",
+   "company_name": "Together AI",
+   "first_published": "2025-04-28T19:00:19-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;h3&gt;About the Role&lt;/h3&gt;\n&lt;p&gt;At Together AI, you’ll build and operate one of the world’s largest GPU fleets used for frontier model training and inference. This isn’t a traditional infrastructure role—we’re looking for engineers who love building systems, automating everything, and solving problems at massive scale.&lt;/p&gt;\n&lt;p&gt;If you enjoy writing software more than clicking dashboards, obsess over eliminating manual work, and want to build infrastructure that manages tens of thousands of GPUs autonomously, we’d love to talk.&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Hybrid at our office in Amsterdam or Remote in the UK.&lt;/strong&gt;&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;Respons",
+   "departments": [
+    {
+     "id": 4033058007,
+     "name": "Engineering",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 4051033007,
+     "name": "Amsterdam",
+     "location": "Amsterdam, North Holland, Netherlands",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": "<p>We use Greenhouse’s AI-powered Talent Matching tool to compare your application against our job requirements.</p>",
+   "include_ai_disclaimer": false,
+   "ai_opt_out_request_url": "http://app7.greenhouse.io/ai_opt_out_request/job_post/4555544007/ai_opt_out"
+  }
+ ],
+ "meta": {
+  "total": 3
+ }
+}

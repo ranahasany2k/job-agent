@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>React-like form fixture</title></head>
+<body>
+  <div role="dialog" aria-label="Apply">
+    <div class="field">
+      <label for="react-in">Years of experience with Python</label>
+      <input id="react-in" name="pyYears" type="text" value="">
+    </div>
+
+    <div class="field">
+      <span id="country-label">Country</span>
+      <div id="country-cb" role="combobox" aria-labelledby="country-label" aria-controls="country-list"
+           aria-expanded="false" tabindex="0">Select an option</div>
+      <ul id="country-list" role="listbox" style="display:none">
+        <li role="option">Pakistan</li>
+        <li role="option">UAE</li>
+      </ul>
+    </div>
+
+    <phone-field id="phone-host"></phone-field>
+
+    <div class="field">
+      <label for="ar-in">سنوات الخبرة في بايثون</label>
+      <input id="ar-in" name="arYears" type="text" value="">
+    </div>
+  </div>
+  <script>
+    // React-like: value only "counts" after input + change + blur were all observed.
+    const r = document.getElementById('react-in');
+    const seen = new Set();
+    const mark = e => { seen.add(e.type); if (seen.has('input') && seen.has('change') && seen.has('blur')) r.setAttribute('data-valid', '1'); };
+    ['input', 'change', 'blur'].forEach(t => r.addEventListener(t, mark));
+
+    const cb = document.getElementById('country-cb');
+    const list = document.getElementById('country-list');
+    cb.addEventListener('click', () => { list.style.display = 'block'; cb.setAttribute('aria-expanded', 'true'); });
+    list.querySelectorAll('[role=option]').forEach(o => o.addEventListener('click', () => {
+      cb.textContent = o.textContent; list.style.display = 'none'; cb.setAttribute('aria-expanded', 'false');
+    }));
+
+    class PhoneField extends HTMLElement {
+      constructor() {
+        super();
+        const root = this.attachShadow({ mode: 'open' });
+        root.innerHTML = '<label>Phone <input id="sh-phone" name="shPhone" type="tel"></label>';
+      }
+    }
+    customElements.define('phone-field', PhoneField);
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Setup · Job Hunter{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Setup</h1>
+  <span class="sub">Secrets are checked by name only; their values are never shown here.</span>
+</div>
+
+<div class="grid2">
+<div>
+  {% for title, results in groups %}
+  <section class="card">
+    <div class="card-head"><h3>{{ title }}</h3><span class="spacer"></span>
+      {% set bad = results|selectattr(0, 'equalto', 'MISSING')|list %}{% set warn = results|selectattr(0, 'equalto', 'WARN')|list %}
+      {% if bad %}<span class="badge bad">{{ bad|length }} missing</span>{% elif warn %}<span class="badge warn">{{ warn|length }} to check</span>{% else %}<span class="badge ok">all ok</span>{% endif %}
+    </div>
+    <ul class="checks">
+      {% for status, detail in results %}
+      <li>
+        <span class="badge {{ 'ok' if status == 'OK' else ('warn' if status == 'WARN' else 'bad') }}">{{ 'ok' if status == 'OK' else status|lower }}</span>
+        <span class="detail small">{{ detail }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+
+<div>
+  <section class="card">
+    <div class="card-head"><h3>Nightly task</h3><span class="spacer"></span>
+      {% if sched.registered %}<span class="badge ok">registered</span>{% else %}<span class="badge warn">not registered</span>{% endif %}
+    </div>
+    <p class="small muted" style="margin:0 0 6px">Windows Task Scheduler entry <code>JobHunterNightly</code>.</p>
+    {% if sched.registered %}
+    <ul class="checks">
+      {% for k in ['Status', 'Next Run Time', 'Last Run Time', 'Last Result'] %}{% if sched.get(k) %}
+      <li><span class="muted small" style="width:120px">{{ k }}</span><span class="small">{{ sched.get(k) }}</span></li>
+      {% endif %}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="small">Register it with the <b>Register nightly task</b> command below.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>Daily caps</h3>
+    <ul class="checks">
+      {% for label, value in caps_rows %}<li><span class="small" style="flex:1">{{ label }}</span><b>{{ value }}</b></li>{% endfor %}
+      <li><span class="small" style="flex:1">AI writer</span><span class="badge {{ 'ok' if backend != 'none' else 'warn' }}">{{ backend }}</span></li>
+      <li><span class="small" style="flex:1">Dashboard</span><span class="small">127.0.0.1:{{ port }} (this PC only)</span></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h3>Commands</h3>
+    <p class="small muted" style="margin:0 0 6px">Run these in a terminal from the project folder.</p>
+    {% for label, cmd in commands %}
+    <div class="cmd">
+      <span class="what">{{ label }}</span>
+      <code>{{ cmd }}</code>
+      <button type="button" class="small ghost js-copy" data-cmd="{{ cmd }}">Copy</button>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.js-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    navigator.clipboard.writeText(b.dataset.cmd).then(function () {
+      b.textContent = 'Copied ✓';
+      setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    }, function () { b.textContent = 'Copy failed'; });
+  });
+});
+</script>
+{% endblock %}
