@@ -1,9 +1,12 @@
 # Example profile. Copy to profile.yaml and replace every value with your own.
 # profile.yaml is git-ignored so your details never reach GitHub.
-name: Aisha Noor Khan
+name: Jane Candidate
 email: you@example.com
 phone: '+00 000 0000000'
-location: Lahore, Pakistan
+location: Karachi, Pakistan
+# Your time zone as hours from UTC (Pakistan 5, UAE 4, UK 0, Germany 1, New York -5, India 5.5).
+# Jobs whose working hours overlap yours rank higher.
+home_utc_offset: 5
 target_roles:
 - AI Systems Engineer
 - Founding ML Engineer

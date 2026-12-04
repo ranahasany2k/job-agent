@@ -78,7 +78,7 @@
     </thead>
     <tbody>
       {% for r in rows %}
-      {% set tz_cls = 'ok' if r.tz == 'gulf/pk' else ('info' if r.tz == 'emea/asia overlap' else ('bad' if r.tz == 'us-hours' else 'idle')) %}
+      {% set tz_cls = 'ok' if r.tz in ('gulf/pk', 'near') else ('info' if r.tz in ('emea/asia overlap', 'overlap') else ('bad' if r.tz in ('us-hours', 'far') else 'idle')) %}
       {% set sc = r.score|int %}
       {% set safe_jurl = r.url|safe_url %}
       <tr>

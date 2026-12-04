@@ -79,3 +79,15 @@ def test_prompt_mentions_pakistan_timezone_preference():
     low = prompt.lower()
     assert "utc+5" in low and "pakistan" in low
     assert "gulf" in low or "emea" in low
+
+
+def test_generic_home_offsets():
+    from outreach.tz_fit import location_offset, tz_fit
+    assert tz_fit("Berlin, Germany", home_offset=1) == (2, "near")
+    assert tz_fit("London, UK", home_offset=1) == (2, "near")
+    assert tz_fit("Dubai, United Arab Emirates", home_offset=1) == (1, "overlap")
+    assert tz_fit("San Francisco, CA", home_offset=1)[1] == "far"
+    assert tz_fit("Remote", home_offset=-5) == (0, "unknown")
+    assert location_offset("Bengaluru, Karnataka, India") == 5.5
+    # Pakistan/Gulf homes keep the tuned rules and labels
+    assert tz_fit("Dubai, UAE", home_offset=5)[1] == "gulf/pk"

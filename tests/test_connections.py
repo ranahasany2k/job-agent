@@ -28,17 +28,17 @@ def test_import_csv_counts_and_upsert(tmp_db):
     with db.connect() as c:
         rows = c.execute("SELECT * FROM connections ORDER BY id").fetchall()
     assert len(rows) == 5
-    ayesha = [r for r in rows if r["profile_url"] == "https://www.linkedin.com/in/ayeshakhan"][0]
+    ayesha = [r for r in rows if r["profile_url"] == "https://www.linkedin.com/in/example-person-1"][0]
     assert ayesha["email"] == "ayesha.new@careem.example"
     assert ayesha["role_tag"] == "hr"
     assert ayesha["seniority"] == 2
 
-    zain = [r for r in rows if r["profile_url"] == "https://www.linkedin.com/in/zainmalik"][0]
+    zain = [r for r in rows if r["profile_url"] == "https://www.linkedin.com/in/example-person-2"][0]
     assert zain["position"] == "Co-Founder & CEO, Careem Labs"
     assert zain["role_tag"] == "senior"
     assert zain["seniority"] == 3
 
-    bilal = [r for r in rows if r["profile_url"] == "https://www.linkedin.com/in/bilalraza"][0]
+    bilal = [r for r in rows if r["profile_url"] == "https://www.linkedin.com/in/example-person-3"][0]
     assert bilal["company"] == ""
     assert bilal["company_norm"] == ""
     assert bilal["role_tag"] == "other"
@@ -55,7 +55,7 @@ def test_import_csv_skips_missing_url(tmp_db):
     csv_text = (
         "First Name,Last Name,URL,Email Address,Company,Position,Connected On\n"
         "No,Url,,,Acme,Engineer,01 Jan 2024\n"
-        "Has,Url,https://www.linkedin.com/in/hasurl,,Acme,Engineer,01 Jan 2024\n"
+        "Has,Url,https://www.linkedin.com/in/example-person-4,,Acme,Engineer,01 Jan 2024\n"
     )
     res = connections.import_csv(csv_text.encode("utf-8"))
     assert res == {"imported": 1, "updated": 0, "skipped": 1}

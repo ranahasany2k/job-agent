@@ -169,9 +169,10 @@ def test_needs_you_answer_saved_and_requeued(tmp_db, tmp_profile):
     assert ny["resolved_at"] is not None
 
 
-def test_files_route_rejects_unknown_path(tmp_db, tmp_path):
+def test_files_route_rejects_unknown_path(tmp_db, tmp_path, monkeypatch):
     from outreach import dashboard
 
+    monkeypatch.setattr(dashboard, "DATA_DIR", tmp_path)
     client = dashboard.app.test_client()
     assert client.get("/files/999/cv_pdf").status_code == 404
 

@@ -41,8 +41,10 @@ def assert_public_url(url: str) -> None:
         raise FetchError(f"cannot resolve {parsed.hostname}: {e}") from e
     for info in infos:
         ip = ipaddress.ip_address(info[4][0].split("%")[0])
-        if (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast
-                or ip.is_unspecified):
+        mapped = getattr(ip, "ipv4_mapped", None)
+        if mapped is not None:
+            ip = mapped
+        if not ip.is_global or ip.is_multicast:  # private, loopback, link-local, CGNAT, reserved...
             raise FetchError(f"refusing to fetch a private/internal address: {parsed.hostname}")
 
 
@@ -66,7 +68,8 @@ def allowed_by_robots(url: str) -> bool:
             rp = robotparser.RobotFileParser()
             try:
                 _wait_for_host(p.netloc)
-                r = _session.get(base + "/robots.txt", timeout=HTTP_TIMEOUT_S)
+                assert_public_url(base)
+                r = _session.get(base + "/robots.txt", timeout=HTTP_TIMEOUT_S, allow_redirects=False)
                 if r.status_code >= 400:
                     rp = None  # no robots.txt -> allowed
                 else:

@@ -68,14 +68,14 @@ def test_target_companies_skips_unknown_filters_q_attaches_contacts(tmp_db, tmp_
 
     # Add two contacts at Careem: senior first, then HR (expect HR sorted first)
     connections.add_contact(
-        "https://www.linkedin.com/in/zain-cto",
+        "https://www.linkedin.com/in/example-person-5",
         "Zain Malik",
         "CTO",
         "Careem",
         degree=1,
     )
     connections.add_contact(
-        "https://www.linkedin.com/in/ayesha-hr",
+        "https://www.linkedin.com/in/example-person-6",
         "Ayesha Khan",
         "Technical Recruiter",
         "Careem",
@@ -105,7 +105,7 @@ def test_add_contact_validation_normalization_and_upsert(tmp_db):
     from outreach import connections
 
     cid = connections.add_contact(
-        "https://pk.linkedin.com/in/Ayesha-Khan/?trk=x#frag",
+        "https://pk.linkedin.com/in/Example-Person-7/?trk=x#frag",
         "Ayesha Khan",
         "ML Engineer",
         "Careem",
@@ -113,7 +113,7 @@ def test_add_contact_validation_normalization_and_upsert(tmp_db):
     )
     with db.connect() as c:
         row = dict(c.execute("SELECT * FROM connections WHERE id = ?", (cid,)).fetchone())
-    assert row["profile_url"] == "https://www.linkedin.com/in/ayesha-khan"
+    assert row["profile_url"] == "https://www.linkedin.com/in/example-person-7"
     assert row["first_name"] == "Ayesha"
     assert row["last_name"] == "Khan"
     assert row["role_tag"] == "peer"
@@ -124,7 +124,7 @@ def test_add_contact_validation_normalization_and_upsert(tmp_db):
 
     # Upsert updates existing row rather than duplicating
     cid2 = connections.add_contact(
-        "https://www.linkedin.com/in/ayesha-khan/",
+        "https://www.linkedin.com/in/example-person-7/",
         "Ayesha Khan",
         "Senior Talent Acquisition Partner",
         "Careem",
@@ -142,7 +142,7 @@ def test_add_contact_validation_normalization_and_upsert(tmp_db):
     # Invalid inputs rejected with ValueError
     for bad_url in (
         "https://evil.com/in/x",
-        "http://www.linkedin.com/in/x",
+        "http://www.linkedin.com/in/example-person-8",
         "https://www.linkedin.com/company/x",
         "https://www.linkedin.com/in/",
         "not-a-url",
@@ -151,15 +151,15 @@ def test_add_contact_validation_normalization_and_upsert(tmp_db):
             connections.add_contact(bad_url, "Test User", "Engineer", "Acme", degree=1)
 
     with pytest.raises(ValueError):
-        connections.add_contact("https://www.linkedin.com/in/valid-user", "", "Engineer", "Acme", degree=1)
+        connections.add_contact("https://www.linkedin.com/in/example-person-9", "", "Engineer", "Acme", degree=1)
     with pytest.raises(ValueError):
-        connections.add_contact("https://www.linkedin.com/in/valid-user", "A" * 121, "Engineer", "Acme", degree=1)
+        connections.add_contact("https://www.linkedin.com/in/example-person-9", "A" * 121, "Engineer", "Acme", degree=1)
     with pytest.raises(ValueError):
-        connections.add_contact("https://www.linkedin.com/in/valid-user", "Valid Name", "P" * 201, "Acme", degree=1)
+        connections.add_contact("https://www.linkedin.com/in/example-person-9", "Valid Name", "P" * 201, "Acme", degree=1)
     with pytest.raises(ValueError):
-        connections.add_contact("https://www.linkedin.com/in/valid-user", "Valid Name", "Engineer", "", degree=1)
+        connections.add_contact("https://www.linkedin.com/in/example-person-9", "Valid Name", "Engineer", "", degree=1)
     with pytest.raises(ValueError):
-        connections.add_contact("https://www.linkedin.com/in/valid-user", "Valid Name", "Engineer", "Acme", degree=3)
+        connections.add_contact("https://www.linkedin.com/in/example-person-9", "Valid Name", "Engineer", "Acme", degree=3)
 
 
 def test_draft_message_degree_2_uses_connect_note_within_limit(tmp_db, tmp_profile):
@@ -173,7 +173,7 @@ def test_draft_message_degree_2_uses_connect_note_within_limit(tmp_db, tmp_profi
         "score": 9.0,
     })
     cid2 = connections.add_contact(
-        "https://www.linkedin.com/in/sara-deg2",
+        "https://www.linkedin.com/in/example-person-10",
         "Sara Ahmed",
         "Talent Acquisition",
         "Careem",
@@ -189,7 +189,7 @@ def test_draft_message_degree_2_uses_connect_note_within_limit(tmp_db, tmp_profi
 
     # Degree 2 without job also uses connect_note within limit
     cid2_nojob = connections.add_contact(
-        "https://www.linkedin.com/in/ali-deg2",
+        "https://www.linkedin.com/in/example-person-11",
         "Ali Raza",
         "CTO",
         "Careem",
@@ -204,7 +204,7 @@ def test_draft_message_degree_2_uses_connect_note_within_limit(tmp_db, tmp_profi
 
     # Degree 1 uses standard 'message'
     cid1 = connections.add_contact(
-        "https://www.linkedin.com/in/omar-deg1",
+        "https://www.linkedin.com/in/example-person-12",
         "Omar Farooq",
         "Engineering Manager",
         "Careem",
@@ -245,7 +245,7 @@ def test_dashboard_company_cards_and_add_contact_route(tmp_db, tmp_profile, tmp_
         "/connections/add",
         data={
             "csrf": dashboard.CSRF,
-            "profile_url": "https://pk.linkedin.com/in/Hina-Tariq/?trk=abc",
+            "profile_url": "https://pk.linkedin.com/in/Example-Person-13/?trk=abc",
             "full_name": "Hina Tariq",
             "position": "Technical Recruiter",
             "company": "Careem",
@@ -266,7 +266,7 @@ def test_dashboard_company_cards_and_add_contact_route(tmp_db, tmp_profile, tmp_
         c_row = c.execute("SELECT * FROM connections WHERE full_name='Hina Tariq'").fetchone()
         m_row = c.execute("SELECT * FROM li_messages WHERE person_name='Hina Tariq'").fetchone()
     assert c_row is not None
-    assert c_row["profile_url"] == "https://www.linkedin.com/in/hina-tariq"
+    assert c_row["profile_url"] == "https://www.linkedin.com/in/example-person-13"
     assert m_row is not None
     assert m_row["kind"] == "connect_note"
 
@@ -296,7 +296,7 @@ def test_dashboard_company_cards_and_add_contact_route(tmp_db, tmp_profile, tmp_
         "/connections/add",
         data={
             "csrf": dashboard.CSRF,
-            "profile_url": "https://www.linkedin.com/in/no-draft-person",
+            "profile_url": "https://www.linkedin.com/in/example-person-14",
             "full_name": "No Draft",
             "position": "Director of Engineering",
             "company": "Careem",

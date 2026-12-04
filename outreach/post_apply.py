@@ -111,13 +111,28 @@ def fetch_public_post(url: str) -> dict:
     if not ok:
         return {"text": "", "image_urls": [], "error": err}
 
+    from . import fetch as _fetch
+    target = url.strip()
     try:
-        resp = requests.get(
-            url.strip(),
-            headers={"User-Agent": _BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"},
-            timeout=_TIMEOUT_S,
-            allow_redirects=True,
-        )
+        for _hop in range(5):  # follow redirects by hand: every hop must be public and an allowed post host
+            _fetch.assert_public_url(target)
+            resp = requests.get(
+                target,
+                headers={"User-Agent": _BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"},
+                timeout=_TIMEOUT_S,
+                allow_redirects=False,
+            )
+            loc = resp.headers.get("Location") if getattr(resp, "is_redirect", False) else None
+            if not loc:
+                break
+            target = requests.compat.urljoin(target, loc)
+            ok, err = _is_allowed_post_url(target)
+            if not ok:
+                return {"text": "", "image_urls": [], "error": f"redirected away from LinkedIn: {err}"}
+        else:
+            return {"text": "", "image_urls": [], "error": "too many redirects"}
+    except _fetch.FetchError as e:
+        return {"text": "", "image_urls": [], "error": str(e)}
     except requests.RequestException as e:
         return {"text": "", "image_urls": [], "error": f"could not fetch post: {e}"}
 

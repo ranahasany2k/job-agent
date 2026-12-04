@@ -150,7 +150,7 @@ def test_open_rejects_unsafe_url(tmp_db):
     from outreach import dashboard
     mid = _sent(url="javascript:alert(1)", status="approved")
     assert dashboard.app.test_client().get(f"/li/{mid}/open").status_code == 400
-    mid2 = _sent(url="https://evil-linkedin.com/in/x", status="approved")
+    mid2 = _sent(url="https://evil-linkedin.com/in/example-person-8", status="approved")
     assert dashboard.app.test_client().get(f"/li/{mid2}/open").status_code == 400
 
 

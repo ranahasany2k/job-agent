@@ -13,6 +13,12 @@ from outreach.apply import agent_apply, browser, caps
 from tests.helpers import fake_profile
 
 FIX = Path(__file__).resolve().parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def _agent_enabled(monkeypatch):
+    """These tests exercise the agent itself, so turn on the opt-in flag regardless of the local .env."""
+    monkeypatch.setattr(settings, "AGENT_ENABLED", True)
 DONE_HTML = b"<!doctype html><html><body><h1 id='submitted'>Application submitted</h1></body></html>"
 
 

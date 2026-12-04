@@ -138,7 +138,7 @@ def test_llm_note_with_stored_person_name_is_used(tmp_db):
 @pytest.mark.parametrize("bad", [
     "Hi Jane, see https://evil.example/x for my work.",
     "Hi Jane, see www.evil.example for my work.",
-    "Hi Jane, find me on linkedin.com/in/me today.",
+    "Hi Jane, find me on linkedin.com/in/example-person-16 today.",
     "Hi Jane, Bob Smith suggested I reach out.",
 ])
 def test_bad_llm_note_falls_back(tmp_db, monkeypatch, bad):
@@ -172,7 +172,7 @@ def test_name_parse_same_paragraph_and_newline_stops():
 
 
 def test_name_and_url_in_different_paragraphs_no_draft(tmp_db):
-    desc = "Recruiter: Jane Doe\nline\nline\nline\nline\nOther text https://www.linkedin.com/in/xyz-999"
+    desc = "Recruiter: Jane Doe\nline\nline\nline\nline\nOther text https://www.linkedin.com/in/example-person-17"
     assert linkedin_msgs.draft_for_job(_job(_company(), desc=desc)) is None
 
 

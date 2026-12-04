@@ -93,7 +93,7 @@ HTTP_TIMEOUT_S = float(os.environ.get("OUTREACH_HTTP_TIMEOUT", "15"))
 MAX_PAGE_BYTES = 1_500_000
 
 # LLM backend: "agy" (Gemini via Antigravity CLI), "claude" (claude -p), or "none" (heuristics only)
-LLM_BACKEND = os.environ.get("OUTREACH_LLM", "agy")
+LLM_BACKEND = os.environ.get("OUTREACH_LLM", "none")
 AGY_MODEL = os.environ.get("OUTREACH_AGY_MODEL", "gemini-4-hydrogen-medium")
 AGY_FALLBACK_MODEL = os.environ.get("OUTREACH_AGY_FALLBACK_MODEL", "gemini-4-hydrogen-low")
 LLM_TIMEOUT_S = int(os.environ.get("OUTREACH_LLM_TIMEOUT", "180"))
@@ -139,6 +139,9 @@ SESSIONS_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "JobHunt
 
 # Agent apply engine (browser-use + Gemini). The key lives only in .env; it is never printed or put in agent task text.
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+# The AI form-filling agent reads untrusted job pages and runs with your user's file access, so it is
+# OFF unless you opt in (HUNTER_AGENT_ENABLED=1). See README "Security".
+AGENT_ENABLED = os.environ.get("HUNTER_AGENT_ENABLED", "0").strip().lower() in ("1", "true", "yes", "on")
 GEMINI_VISION_MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-flash-latest")
 # Newest GA Flash ID in pydantic-ai 2.66's Gemini model list (gemini-3.8-flash); override with HUNTER_AGENT_MODEL.
 AGENT_MODEL = os.environ.get("HUNTER_AGENT_MODEL", "gemini-3.8-flash")

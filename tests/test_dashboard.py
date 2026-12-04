@@ -121,7 +121,7 @@ def test_guide_renders(client):
 def test_linkedin_page_lists_messages_escaped(client):
     with db.connect() as c:
         c.execute("INSERT INTO li_messages(person_name,profile_url,kind,body,status,created_at) VALUES(?,?,?,?,?,?)",
-                  ("Ada <b>L</b>", "https://www.linkedin.com/in/ada", "connect_note", "Hi <script>x</script>",
+                  ("Ada <b>L</b>", "https://www.linkedin.com/in/example-person-15", "connect_note", "Hi <script>x</script>",
                    "approved", db.now()))
         c.execute("INSERT INTO li_unmatched(person_name,snippet,kind,received_at,resolved) VALUES(?,?,?,?,0)",
                   ("Bob", "hello there", "message", db.now()))

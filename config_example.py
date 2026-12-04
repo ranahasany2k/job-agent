@@ -5,10 +5,10 @@ that appear here or in profile.yaml; anything else is flagged as unsupported. co
 """
 
 CANDIDATE_PROFILE = {
-    "name": "Aisha Noor Khan",
+    "name": "Jane Candidate",
     "email": "you@example.com",
     "phone": "+00 000 0000000",
-    "location": "Lahore, Pakistan",
+    "location": "Karachi, Pakistan",
     "timezone": "UTC+5",
     "target_roles": ["Machine Learning Engineer", "AI Engineer", "Data Scientist"],
     "education": [

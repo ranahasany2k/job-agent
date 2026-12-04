@@ -1,6 +1,6 @@
 # Job Hunter
 
-A local, approval-first job search assistant. It finds jobs, ranks them for your time zone, and gives you
+A local, approval-first job search assistant. It finds jobs, ranks them by how well the working hours overlap your time zone (`home_utc_offset`), and gives you
 one dashboard with every way to go after each job: apply yourself, let it auto-fill the application, email
 the company's recruiter with your tailored CV, or ask one of your LinkedIn connections for a referral.
 
@@ -26,7 +26,7 @@ the company's recruiter with your tailored CV, or ask one of your LinkedIn conne
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -r requirements-dev.txt
 .venv\Scripts\python -m playwright install chromium
 copy .env.example .env               # add your Gmail app password and optional Gemini key
 copy profile.example.yaml profile.yaml   # your details, target roles, answers
@@ -35,7 +35,7 @@ copy config_example.py config.py         # your verified experience (drafts may 
 .venv\Scripts\python -X utf8 -m outreach.launch
 ```
 
-Open http://127.0.0.1:5057. Full setup: [INSTALL.md](INSTALL.md). Daily use guide (Roman Urdu): [GUIDE.md](GUIDE.md).
+Open http://127.0.0.1:5057. Full setup: [INSTALL.md](INSTALL.md). Setting it up with an AI coding agent (Claude Code, Cursor, Codex, ...): point it at [AGENTS.md](AGENTS.md); a ready Claude Code skill is in [skills/job-agent](skills/job-agent/SKILL.md). Daily use guide (Roman Urdu): [GUIDE.md](GUIDE.md).
 
 ## Privacy and safety
 
@@ -46,6 +46,25 @@ Open http://127.0.0.1:5057. Full setup: [INSTALL.md](INSTALL.md). Daily use guid
 - Outbound fetches refuse private / internal addresses (including through redirects) and respect
   `robots.txt`.
 - Daily caps limit applications and emails. Use it responsibly and follow each site's terms.
+
+## Security
+
+Known risks you should understand before enabling optional features:
+
+- **AI form-filling agent (off by default).** For sites without a built-in engine, an AI browser agent
+  (browser-use + Gemini) fills the form; our own code clicks Submit after your approval. The agent reads
+  untrusted job pages and runs with your Windows user's file access, so a malicious page could try to make
+  it read files such as `.env`. Enable it only with `HUNTER_AGENT_ENABLED=1`, ideally in a separate,
+  low-privilege Windows account or Windows Sandbox. While it runs, its browser debugging port is open on
+  `127.0.0.1` to local processes.
+- **Saved site sessions.** `setup_cli login <site>` stores browser sessions (cookies) under
+  `%LOCALAPPDATA%\JobHunter\sessions`, outside the repo. Treat that folder like a password.
+- **Drafts are written from web content.** Every draft is checked for unsupported claims, but read it
+  before you approve; nothing is sent without your click.
+- `outreach/static/htmx.min.js` is htmx 2.0.4, SHA-256
+  `e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447`.
+
+Found a vulnerability? Please open a confidential issue instead of a public one.
 
 ## Tests
 

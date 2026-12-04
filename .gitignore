@@ -25,3 +25,12 @@ config.py
 *.docx
 .env.*
 !.env.example
+# secrets / sessions (defence in depth)
+token.json
+credentials.json
+cookies*.json
+*.pem
+*.key
+sessions/
+*_profile/
+*.log

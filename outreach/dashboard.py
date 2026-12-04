@@ -5,6 +5,7 @@ AND typing SEND in the confirm box."""
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import subprocess
 import sys
@@ -22,7 +23,7 @@ from . import (connections, db, executor, gemini, hunter_db, jobs, linkedin_msgs
 from . import job_hub
 from .apply import caps
 from .llm import available_backend
-from .settings import (CV_PATH, DAILY_SEND_CAP, DASHBOARD_PORT, LOG_DIR, ROOT_DIR, SMTP_PASSWORD,
+from .settings import (CV_PATH, DAILY_SEND_CAP, DASHBOARD_PORT, DATA_DIR, LOG_DIR, ROOT_DIR, SMTP_PASSWORD,
                        SMTP_USER)
 
 app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
@@ -625,7 +626,11 @@ def serve_file(app_id: int, which: str):
         p = ROOT_DIR / p
     if not p.is_file():
         abort(404)
-    return send_file(p.resolve())
+    rp = p.resolve()
+    allowed = [Path(DATA_DIR).resolve(), (ROOT_DIR / "output").resolve()]
+    if not any(rp.is_relative_to(a) for a in allowed):  # only files this app generated
+        abort(404)
+    return send_file(rp)
 
 
 @app.get("/companies")
@@ -1138,7 +1143,7 @@ def job_hub_mark_applied(jid: int):
     hunter_db.set_job_status(jid, "applied", "applied by user (manual)")
     flash("Marked as applied.")
     nxt = request.form.get("next") or ""
-    if not (nxt.startswith("/") and not nxt.startswith("//")):  # local paths only (no open redirect)
+    if not re.match(r"^/(?![/\\])", nxt):  # local paths only: no //host or /\host (open redirect)
         nxt = url_for("job_hub_page", jid=jid)
     return redirect(nxt)
 

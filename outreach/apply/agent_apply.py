@@ -736,7 +736,7 @@ def _parse_agent_result(result) -> tuple[str, str] | None:
 
 
 def _apply(job: dict, app: dict, profile, dry_run: bool, log: _StepLog) -> dict:
-    if not settings.GEMINI_API_KEY:
+    if not settings.GEMINI_API_KEY or not getattr(settings, "AGENT_ENABLED", False):
         return browser.outcome("needs_you", reason="agent_unavailable")
     job_id = (job or {}).get("id")
     url = (job or {}).get("url") or ""

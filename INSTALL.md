@@ -11,7 +11,7 @@ Everything runs on your own PC. Nothing is sent or submitted until you approve i
 ```powershell
 cd "C:\path\to\Job Hunting"
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -r requirements-dev.txt
 .venv\Scripts\python -m playwright install chromium
 copy .env.example .env      # then fill in GMAIL_SENDER, GMAIL_APP_PASSWORD, GEMINI_API_KEY
 ```
