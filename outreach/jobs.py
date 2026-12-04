@@ -39,6 +39,11 @@ CREATE TABLE IF NOT EXISTS job_posts (
 """
 
 
+def _headline() -> str:
+    from .profile import headline
+    return str(CANDIDATE_PROFILE.get("headline") or headline())
+
+
 def init() -> None:
     db.init_db()
     with db.connect() as c:
@@ -188,7 +193,7 @@ def _heuristic(job: dict) -> dict:
     body = (f"{greet}\n\nI'm applying for the {job['job_title'] or 'open'} role"
             + (f" ({job['url']})" if job["url"] else "") + f". I'm currently {exp.get('role', '')} at {exp.get('company', '')}:\n"
             + "".join(f"- {h}\n" for h in hl) + "\nI'd welcome a short call to discuss how I can contribute.\n")
-    note = f"Hi! I just applied for the {job['job_title']} role at {job['company_name']}. AI engineer at {exp.get('company', '')}; would love to connect."
+    note = f"Hi! I just applied for the {job['job_title']} role at {job['company_name']}. {_headline().capitalize()} at {exp.get('company', '')}; would love to connect."
     subject = f"Application: {job['job_title'] or 'open role'}" + (f" - {cname}" if known else "")
     return {"subject": subject[:70], "body": body,
             "linkedin_note": note[:280], "matched_requirements": [], "gaps": []}
@@ -288,6 +293,6 @@ def linkedin_note(company: dict, analysis: dict | None) -> str:
         return analysis["linkedin_note"][:280]
     exp = (CANDIDATE_PROFILE.get("verified_experience") or [{}])[0]
     what = re.sub(r"\s+", " ", (company.get("one_liner") or "what you're building")).strip().rstrip(".")
-    note = (f"Hi! Came across {company['name']} ({what[:80]}). I'm an AI engineer at {exp.get('company', '')} "
-            f"building production LLM systems - would love to connect and see if I can help.")
+    note = (f"Hi! Came across {company['name']} ({what[:80]}). I'm {_headline()} at {exp.get('company', '')} "
+            f"- would love to connect and see if I can help.")
     return note[:280]

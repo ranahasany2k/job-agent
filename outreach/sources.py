@@ -40,13 +40,28 @@ DOMAIN_TERMS = {
 }
 
 
+def _focus_re():
+    """Regex of profile.yaml `company_keywords`, or None to use the built-in AI/ML terms."""
+    try:
+        from .profile import load_profile
+        words = load_profile().company_keywords
+    except Exception:
+        return None
+    return re.compile(r"\b(" + "|".join(re.escape(w) for w in words) + r")\b", re.I) if words else None
+
+
 def fit_score(text: str, team_size: int | None = None, launched_days_ago: float | None = None) -> int:
     text = text or ""
     score = 20
-    if AI_RE.search(text):
-        score += 30
-    for rx, w in DOMAIN_TERMS.values():
-        score += min(3, len(set(m.lower() for m in rx.findall(text)))) * w
+    custom = _focus_re()
+    if custom is not None:  # user's own field (profile.yaml company_keywords)
+        hits = len(set(m.lower() for m in custom.findall(text)))
+        score += (30 if hits else 0) + min(3, hits) * 9
+    else:
+        if AI_RE.search(text):
+            score += 30
+        for rx, w in DOMAIN_TERMS.values():
+            score += min(3, len(set(m.lower() for m in rx.findall(text)))) * w
     if team_size and 1 <= team_size <= 15:
         score += 10
     if launched_days_ago is not None:

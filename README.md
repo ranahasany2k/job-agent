@@ -6,6 +6,11 @@ the company's recruiter with your tailored CV, or ask one of your LinkedIn conne
 
 **Nothing is submitted or sent until you approve it.** Everything runs on your own PC (`127.0.0.1`).
 
+**Any field, not only tech.** The example profile is set up for AI / ML jobs. For electrical
+engineering, finance, healthcare or anything else, set your own `target_roles`, `headline`, `skills`,
+`skill_terms` and `company_keywords` in `profile.yaml`. An AI coding agent following
+[AGENTS.md](AGENTS.md) asks you which jobs you want first and fills these in for you.
+
 ## What it does
 
 - **Find jobs**: LinkedIn public job search (posted within 1 hour to 7 days), LinkedIn alert emails,

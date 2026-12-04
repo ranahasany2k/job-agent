@@ -71,6 +71,9 @@ class Profile:
     cv_path: Path = CV_PATH
     ats_companies: dict = field(default_factory=lambda: {k: [] for k in ATS_KINDS})
     linkedin_search: LinkedInSearchConfig = field(default_factory=LinkedInSearchConfig)
+    headline: str = ""  # how the candidate describes themself in messages, e.g. "electrical engineer"
+    skill_terms: list[str] = field(default_factory=list)  # extra JD terms to flag as missing skills
+    company_keywords: list[str] = field(default_factory=list)  # what makes a company relevant for pitches
 
 
 def normalize_question(q: str) -> str:
@@ -95,15 +98,16 @@ def _clean_ats(raw) -> dict:
     return {k: [str(x).strip() for x in (raw.get(k) or []) if str(x).strip()] for k in ATS_KINDS}
 
 
-def _clean_linkedin_search(raw) -> LinkedInSearchConfig:
+def _clean_linkedin_search(raw, target_roles=None) -> LinkedInSearchConfig:
+    fallback_roles = list(target_roles) if target_roles else list(DEFAULT_LINKEDIN_ROLES)
     if not isinstance(raw, dict):
-        return LinkedInSearchConfig()
+        return LinkedInSearchConfig(roles=fallback_roles)
     roles_raw = raw.get("roles")
     locs_raw = raw.get("locations")
     roles = (
         [str(x).strip() for x in roles_raw if str(x).strip()]
         if isinstance(roles_raw, list)
-        else list(DEFAULT_LINKEDIN_ROLES)
+        else fallback_roles
     )
     locations = (
         [str(x).strip() for x in locs_raw if str(x).strip()]
@@ -136,12 +140,14 @@ def load_profile() -> Profile:
     cv_path = Path(cv)
     if not cv_path.is_absolute():
         cv_path = ROOT_DIR / cv_path
+    target_roles = [str(r).strip() for r in (raw.get("target_roles") or []) if str(r).strip()]
     return Profile(
         name=raw.get("name") or "",
         email=raw.get("email") or "",
         phone=raw.get("phone") or "",
         location=raw.get("location") or "",
-        target_roles=list(raw.get("target_roles") or []),
+        target_roles=target_roles,
+        headline=str(raw.get("headline") or (target_roles[0] if target_roles else "")).strip(),
         regions=list(raw.get("regions") or []),
         skills=list(raw.get("skills") or []),
         years_experience=dict(raw.get("years_experience") or {}),
@@ -152,7 +158,9 @@ def load_profile() -> Profile:
         answers=_clean_answers(raw.get("answers")),
         cv_path=cv_path,
         ats_companies=_clean_ats(raw.get("ats_companies")),
-        linkedin_search=_clean_linkedin_search(raw.get("linkedin_search")),
+        linkedin_search=_clean_linkedin_search(raw.get("linkedin_search"), target_roles),
+        skill_terms=[str(x).strip() for x in (raw.get("skill_terms") or []) if str(x).strip()],
+        company_keywords=[str(x).strip() for x in (raw.get("company_keywords") or []) if str(x).strip()],
     )
 
 
@@ -192,3 +200,20 @@ def save_answer(question: str, answer: str) -> None:
         if os.path.exists(tmp):
             os.unlink(tmp)
         raise
+
+
+def headline(prof: "Profile | None" = None) -> str:
+    """Short self-description for outreach text: profile `headline`, else first target role, else 'candidate'."""
+    try:
+        prof = prof or load_profile()
+    except Exception:
+        return "candidate"
+    return (getattr(prof, "headline", "") or (prof.target_roles[0] if prof.target_roles else "") or "candidate").strip()
+
+
+def utc_label() -> str:
+    """'UTC+5', 'UTC-4', 'UTC+5.5' from home_utc_offset."""
+    from .tz_fit import home_utc_offset
+    off = home_utc_offset()
+    num = int(off) if float(off).is_integer() else off
+    return f"UTC{'+' if off >= 0 else ''}{num}"

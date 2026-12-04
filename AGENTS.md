@@ -4,6 +4,27 @@ You are setting up **Job Hunter** for a person on their own computer. Follow the
 ask the person for each value marked *ask*. Never invent personal facts, and never commit or upload
 `.env`, `profile.yaml`, `config.py`, `data/` or `output/` (all are git-ignored).
 
+## 0. First, ask what jobs the person wants (do this before anything else)
+
+The examples ship tuned for AI / ML / data roles. Job Hunter works for any field (electrical
+engineering, accounting, nursing, marketing, teaching...), but only after you tailor the profile.
+Ask these questions one at a time and write the answers into `profile.yaml`:
+
+| Ask | Goes into `profile.yaml` |
+|---|---|
+| Which job titles do you want? (3 to 7, e.g. "Electrical Design Engineer", "Power Systems Engineer") | `target_roles` and `linkedin_search.roles` |
+| How should a recruiter message describe you, in a few words? (e.g. "electrical engineer") | `headline` |
+| Where do you want to work? Remote only, or which countries/cities? | `regions`, `linkedin_search.locations`, `linkedin_search.remote_only` |
+| Which time zone are you in? | `home_utc_offset` |
+| Your main skills, tools and certifications? (or read them from the CV) | `skills`, `years_experience` |
+| Field-specific terms a job ad might ask for that you want flagged when missing (e.g. AutoCAD, ETAP, PLC, NEBOSH) | `skill_terms` |
+| For cold pitches to companies: what kind of companies fit you? (e.g. solar, EPC, utilities) | `company_keywords` |
+| Any employers whose career boards you want watched (Greenhouse / Lever / Ashby slugs)? | `ats_companies` (clear the AI-company examples if not relevant) |
+
+Then replace every example value that does not fit the person's field: the AI/ML `target_roles`,
+`skills`, `years_experience`, `linkedin_search.roles`, `ats_companies`, and the experience in `config.py`.
+Leave `company_keywords` empty only if the person wants AI/ML companies (the built-in default).
+
 ## 1. Install (Windows PowerShell shown; use the matching commands on macOS/Linux)
 
 ```powershell
@@ -25,7 +46,7 @@ copy config_example.py config.py
 | File | What to fill in | Source |
 |---|---|---|
 | `.env` | `GMAIL_SENDER`, `GMAIL_APP_PASSWORD` (a Google App password), optional `GEMINI_API_KEY`, `OUTREACH_LLM` (`none`, `claude` or `agy`) | *ask*. The person types secrets into `.env` themselves; do not echo them back. |
-| `profile.yaml` | name, email, phone, location, `home_utc_offset`, target roles, regions, skills, years of experience, salary, notice period, visa, education, `linkedin_search` roles/locations | *ask*, or read from the CV the person gives you |
+| `profile.yaml` | step 0 answers, plus name, email, phone, location, salary, notice period, visa, education | *ask*, or read from the CV the person gives you |
 | `config.py` | `verified_experience` (companies, roles, dates, highlight bullets with real numbers) | the person's CV. Drafts may only claim facts written here |
 | `output/CV.pdf` | the person's CV | the person |
 

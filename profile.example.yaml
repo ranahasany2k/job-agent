@@ -7,6 +7,10 @@ location: Karachi, Pakistan
 # Your time zone as hours from UTC (Pakistan 5, UAE 4, UK 0, Germany 1, New York -5, India 5.5).
 # Jobs whose working hours overlap yours rank higher.
 home_utc_offset: 5
+# Examples below are for AI / ML jobs. For another field (electrical, finance, nursing...) replace
+# target_roles, headline, skills, skill_terms, company_keywords, ats_companies and linkedin_search.roles.
+# How recruiter messages describe you ("I'm an electrical engineer..."). Default: first target role.
+headline: AI/ML engineer
 target_roles:
 - AI Systems Engineer
 - Founding ML Engineer
@@ -47,6 +51,12 @@ skills:
 - Multimodal Retrieval (RAG)
 - Model Quantization & Distillation
 - Cost & Latency Optimization
+# Extra job-ad terms to flag when your CV lacks them (adds to the built-in software list).
+# e.g. for electrical: [AutoCAD, ETAP, PLC, SCADA, MATLAB]
+skill_terms: []
+# What makes a company a good fit for cold pitches. Empty = built-in AI/ML terms.
+# e.g. for electrical: [solar, renewable, EPC, substation, utilities, power]
+company_keywords: []
 years_experience:
   total: 4
   data science: 3
@@ -106,6 +116,7 @@ ats_companies:
   recruitee: []
   teamtailor: []
 linkedin_search:
+  # Leave roles out to search your target_roles.
   roles:
   - Machine Learning Engineer
   - Data Scientist

@@ -63,6 +63,19 @@ _ML_SKILL_RE = re.compile(
 )
 
 
+def _hours_line(utc: str) -> str:
+    """Homes UTC+3..+6 overlap Gulf and EMEA business hours; elsewhere just state the zone."""
+    if 3 <= tz_fit.home_utc_offset() <= 6:
+        return f"My {utc} hours overlap cleanly with Gulf and EMEA remote teams."
+    return f"I work {utc} hours and am used to remote teams."
+
+
+def _a(phrase: str) -> str:
+    """'an engineer' / 'a data scientist'."""
+    phrase = (phrase or "candidate").strip()
+    return ("an " if phrase[:1].lower() in "aeiou" else "a ") + phrase
+
+
 def norm_company(name: str | None) -> str:
     """Normalize company name for matching across jobs, outreach companies, and LinkedIn connections."""
     s = (name or "").strip()
@@ -645,10 +658,12 @@ def draft_message(connection_id: int, job: dict | int | None = None) -> int:
         full = (conn.get("full_name") or "").strip()
         first_name = full.split()[0] if full else "there"
 
-    target_role = prof.target_roles[0] if prof.target_roles else "AI / ML Engineer"
+    target_role = prof.target_roles[0] if prof.target_roles else profile.headline(prof)
+    who = profile.headline(prof)
+    utc = profile.utc_label()
     all_skills = [str(s) for s in (prof.skills or [])]
     ml_first = [s for s in all_skills if _ML_SKILL_RE.search(s)]
-    skills = ", ".join((ml_first or all_skills or ["Python", "PyTorch", "LLMs"])[:3])
+    skills = ", ".join((ml_first or all_skills or ["the core tools of my field"])[:3])
     location = prof.location or ""
     team_label = company_name or "your team"
     person_name = conn.get("full_name") or first_name
@@ -657,12 +672,12 @@ def draft_message(connection_id: int, job: dict | int | None = None) -> int:
     if degree >= 2:
         if job_title:
             body = (
-                f"Hi {first_name}, I'm an AI/ML engineer (UTC+5, remote) interested in the "
+                f"Hi {first_name}, I'm {_a(who)} ({utc}, remote) interested in the "
                 f"{job_title} role at {team_label} — would love to connect."
             )
         else:
             body = (
-                f"Hi {first_name}, I'm an AI/ML engineer (UTC+5, remote) following "
+                f"Hi {first_name}, I'm {_a(who)} ({utc}, remote) following "
                 f"{team_label}'s work — would love to connect."
             )
         body = _trim_body(body, linkedin_msgs.CONNECT_NOTE_MAX)
@@ -688,9 +703,9 @@ def draft_message(connection_id: int, job: dict | int | None = None) -> int:
     else:
         body = (
             f"Hi {first_name},\n\n"
-            f"Hope all is well! I'm an AI/ML engineer ({target_role}) in {location} "
-            f"with hands-on experience in {skills}. My UTC+5 hours overlap cleanly with Gulf and EMEA remote teams.\n\n"
-            f"If {team_label} is looking for remote AI/ML engineering support on production models or pipelines, "
+            f"Hope all is well! I'm {_a(who)}" + (f" in {location}" if location else "") + " "
+            f"with hands-on experience in {skills}. {_hours_line(utc)}\n\n"
+            f"If {team_label} could use {_a(target_role)}, "
             f"I'd love to share how I could help. Happy to share my CV."
         )
 

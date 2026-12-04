@@ -8,7 +8,10 @@ description: Set up and run the Job Hunter job-search assistant (local Flask das
 Local, approval-first job search assistant. Repository root = the folder that contains `AGENTS.md`.
 
 ## setup
-Follow `AGENTS.md` step by step: virtualenv, `pip install -r requirements.txt`, Playwright Chromium,
+First ask the user which jobs they want (titles, field, locations, time zone, skills): `AGENTS.md`
+step 0. The examples are AI/ML; rewrite `target_roles`, `headline`, `linkedin_search.roles`, `skills`,
+`skill_terms`, `company_keywords` and `ats_companies` in `profile.yaml` for the user's own field.
+Then follow `AGENTS.md`: virtualenv, `pip install -r requirements-dev.txt`, Playwright Chromium,
 then create `.env`, `profile.yaml`, `config.py` from the example files with the user's own details
 (ask for each; the user types secrets into `.env`). Finish with `python -X utf8 -m outreach.setup_cli check`.
 

@@ -67,7 +67,8 @@ def heuristic_score(job: dict, profile: Profile, cv: str) -> dict:
         reasons.append(tz_label)
     score = max(1, min(10, round(1 + 5 * best + 4 * skill_ratio) + tz_bonus))
     have = f"{' '.join(profile.skills)}\n{cv}"
-    missing = [s for s in KNOWN_SKILLS if _has(hay, s) and not _has(have, s)]
+    vocab = list(dict.fromkeys([*KNOWN_SKILLS, *getattr(profile, "skill_terms", [])]))
+    missing = [s for s in vocab if _has(hay, s) and not _has(have, s)]
     return {"score": score, "reasons": reasons or ["no clear match"], "missing": missing, "backend": "heuristic"}
 
 

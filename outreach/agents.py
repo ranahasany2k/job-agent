@@ -16,6 +16,11 @@ from .settings import CANDIDATE_PROFILE, DEBATE_ACCEPT_SCORE, DEBATE_ROUNDS
 log = logging.getLogger("outreach.agents")
 
 
+def _headline() -> str:
+    from .profile import headline
+    return str(CANDIDATE_PROFILE.get("headline") or headline())
+
+
 def candidate_facts() -> str:
     p = CANDIDATE_PROFILE
     lines = [f"Name: {p.get('name')}", f"Location/timezone: {p.get('location')} ({p.get('timezone')})",
@@ -98,11 +103,11 @@ CRITIC_SCHEMA = """{
 
 def analyst(company: dict, research: dict) -> dict:
     prompt = (
-        "ROLE: Startup analyst preparing a cold outreach from a job-seeking AI engineer.\n"
+        f"ROLE: Startup analyst preparing a cold outreach from a job-seeking {_headline()}.\n"
         "Read the company data and verified website evidence below. Identify what this company most likely "
         "needs on the engineering side and whether this candidate is a credible fit. Ground every 'need' in "
-        "evidence from the input. Set skip=true if the company is clearly not a fit (not software, no AI/data "
-        "angle at all, or a large enterprise).\n\n"
+        "evidence from the input. Set skip=true if the company is clearly not a fit (no plausible need for "
+        "this candidate's skills, or a large enterprise).\n\n"
         f"CANDIDATE FACTS (the only true facts about the candidate):\n{candidate_facts()}\n\n"
         f"COMPANY DATA + VERIFIED WEBSITE EVIDENCE:\n{_company_context(company, research)}"
     )
